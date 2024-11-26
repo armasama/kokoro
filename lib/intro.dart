@@ -1,5 +1,4 @@
 import 'package:generateur_mdp/auth/inscription.dart';
-import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/Home/HomePage.dart';
 import 'package:generateur_mdp/config/appColors.dart';
 import 'package:introduction_screen/introduction_screen.dart';
