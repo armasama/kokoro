@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+import 'package:generateur_mdp/Home/HomePage.dart';
+import 'package:generateur_mdp/auth/forgotPassword.dart';
+import 'package:generateur_mdp/config/appColors.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:local_auth/local_auth.dart';
+
+class LoginScreen extends StatefulWidget {
+  @override
+  _LoginScreenState createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final TextEditingController passwordController = TextEditingController();
+  String? passwordHint;
+  String? errorText;
+  final LocalAuthentication _localAuth = LocalAuthentication();
+
+  @override
+  void initState() {
+    super.initState();
+    loadPasswordHint();
+  }
+
+  // Charger l'indice du mot de passe depuis SharedPreferences
+  Future<void> loadPasswordHint() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      passwordHint = prefs.getString('hint');
+    });
+  }
+
+  // Vérification de la connexion avec le mot de passe
+  Future<void> checkLogin() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? storedPassword = prefs.getString('password');
+
+    // Si le mot de passe est incorrect
+    if (passwordController.text == storedPassword) {
+      // Connexion réussie
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: (context) => HomePage()));
+    } else {
+      // Erreur de connexion
+      setState(() {
+        errorText = "Mot de passe incorrect.";
+      });
+    }
+  }
+
+  // Fonction pour authentification biométrique
+  Future<void> authenticateWithBiometrics() async {
+    bool isAuthenticated = false;
+
+    try {
+      isAuthenticated = await _localAuth.authenticate(
+        localizedReason: 'Utilisez votre empreinte digitale ou reconnaissance faciale pour vous connecter.',
+        options: AuthenticationOptions(
+          stickyAuth: true, // Pour forcer la biométrie jusqu'à ce que l'utilisateur réussisse ou échoue
+        ),
+      );
+    } catch (e) {
+      print('Erreur d\'authentification biométrique: $e');
+    }
+
+    if (isAuthenticated) {
+      // Connexion réussie avec biométrie
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: (context) => HomePage()));
+    } else {
+      setState(() {
+        errorText = "Échec de l'authentification biométrique.";
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: colorScheme.primary,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(30.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(height: 30,),
+              Text(
+                'Content de vous revoir',
+                style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
+              ),
+              SizedBox(height: 10),
+              Text(
+                'Connectez-vous à votre compte',
+                style: TextStyle(fontSize: 16, color: Colors.white),
+              ),
+              SizedBox(height: 30),
+              // Champ pour le mot de passe
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.lock, color: colorScheme.primary),
+                  suffixIcon: Icon(Icons.visibility, color: Colors.grey),
+                  hintText: 'Mot de passe',
+                  filled: true,
+                  fillColor: Colors.green[50],
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              SizedBox(height: 10),
+              // Lien pour le mot de passe oublié
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                       Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => ForgotPasswordPage()),
+                            );
+                      
+                    },
+                    child: Text(
+                      "Mot de passe oublié ?",
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
+                ],
+              ),
+            //  SizedBox(height: 10),
+              // Affichage de l'indice du mot de passe, si disponible
+              passwordHint != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Text(
+                        "Indice: $passwordHint",
+                        style: TextStyle(color: AppColors.Secon),
+                      ),
+                    )
+                  : Container(),
+              SizedBox(height: 10),
+              // Affichage de l'erreur si le login échoue
+              errorText != null
+                  ? Text(
+                      errorText!,
+                      style: TextStyle(color: Colors.red),
+                    )
+                  : Container(),
+              SizedBox(height: 20),
+              // Bouton pour se connecter avec le mot de passe
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    checkLogin(); // Vérifier la connexion avec le mot de passe
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.Ter,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    "Se connecter",
+                    style: TextStyle(fontSize: 18),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20),
+              // Bouton pour l'authentification biométrique
+             /*  SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: authenticateWithBiometrics, // Authentification biométrique
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.Ter,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    "Se connecter avec biométrie",
+                    style: TextStyle(fontSize: 18),
+                  ),
+                ),
+              ), */
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
