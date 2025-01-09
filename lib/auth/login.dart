@@ -48,6 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+bool _isPasswordVisible = false;
   // Fonction pour authentification biométrique
   Future<void> authenticateWithBiometrics() async {
     bool isAuthenticated = false;
@@ -99,21 +100,32 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               SizedBox(height: 30),
               // Champ pour le mot de passe
+             
               TextField(
-                controller: passwordController,
-                obscureText: true,
-                decoration: InputDecoration(
-                  prefixIcon: Icon(Icons.lock, color: colorScheme.primary),
-                  suffixIcon: Icon(Icons.visibility, color: Colors.grey),
-                  hintText: 'Mot de passe',
-                  filled: true,
-                  fillColor: Colors.green[50],
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
+      controller: passwordController,
+      obscureText: !_isPasswordVisible, // Contrôle la visibilité du mot de passe
+      decoration: InputDecoration(
+        prefixIcon: Icon(Icons.lock, color: Theme.of(context).colorScheme.primary),
+        suffixIcon: GestureDetector(
+          onTap: () {
+            setState(() {
+              _isPasswordVisible = !_isPasswordVisible;
+            });
+          },
+          child: Icon(
+            _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+            color: Colors.grey,
+          ),
+        ),
+        hintText: 'Mot de passe',
+        filled: true,
+        fillColor: Colors.green[50],
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    ),
               SizedBox(height: 10),
               // Lien pour le mot de passe oublié
               Row(

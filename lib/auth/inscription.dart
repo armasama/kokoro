@@ -187,24 +187,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 SizedBox(height: 20),
                
                 Container(
-                  width: double.infinity, // Ajuste la largeur du container
-                  child: DropdownButton<String>(
-                    hint: Text('Question de sécurité', style: TextStyle(color: Colors.white),),
-                    value: selectedQuestion,
-                    onChanged: (String? newValue) {
-                      setState(() {
-                        selectedQuestion = newValue;
-                      });
-                    },
-                    isExpanded: true, // S'assure que le Dropdown occupe tout l'espace
-                    items: questions.map<DropdownMenuItem<String>>((String value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(value),
-                      );
-                    }).toList(),
-                  ),
-                ),
+  decoration: BoxDecoration(
+    color: Colors.green[50],
+    borderRadius: BorderRadius.circular(10), // Contour arrondi
+    border: Border.all(color: Colors.transparent), // Aucun bord visible
+  ),
+  width: double.infinity, // Ajuste la largeur du container
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12.0), // Ajoute un peu d'espace intérieur
+    child: DropdownButton<String>(
+      hint: Text(
+        'Question de sécurité',
+        style: TextStyle(color: Colors.black),
+      ),
+      value: selectedQuestion,
+      onChanged: (String? newValue) {
+        setState(() {
+          selectedQuestion = newValue;
+        });
+      },
+      isExpanded: true, // S'assure que le Dropdown occupe tout l'espace
+      items: questions.map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+      icon: Icon(
+        Icons.arrow_drop_down, // Icône personnalisée (flèche)
+        color: Colors.black, // Couleur de l'icône
+        size: 34, // Taille de l'icône
+      ),
+      underline: SizedBox(), // Supprime la ligne par défaut
+    ),
+  ),
+),
+
                 SizedBox(height: 20),
                 TextField(
                   controller: answerController,

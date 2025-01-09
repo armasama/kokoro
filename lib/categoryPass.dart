@@ -6,12 +6,96 @@ import 'package:generateur_mdp/categoryPassW/ecom/addEcom.dart';
 import 'package:generateur_mdp/categoryPassW/emails/addEmail.dart';
 import 'package:generateur_mdp/categoryPassW/reseauxSociaux/addReseau.dart';
 import 'package:generateur_mdp/categoryPassW/streami/addStream.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 
 
 
 final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
-class HomeGenerator extends StatelessWidget {
+
+class HomeGenerator extends StatefulWidget {
+  @override
+  State<HomeGenerator> createState() => _HomeGeneratorState();
+}
+
+late BannerAd _bannerAd;
+
+  bool _isBannerAdReady = false;
+
+  InterstitialAd? _interstitialAd;
+
+  bool _isInterstitialAdReady = false;
+
+class _HomeGeneratorState extends State<HomeGenerator> {
+@override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _loadInterstitialAd();
+  }
+
+   void _loadInterstitialAd() {
+    InterstitialAd.load(
+      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+      //  adUnitId: 'ca-app-pub-2953223334752152/1287081458', // pour le reel
+      request: AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (InterstitialAd ad) {
+          _interstitialAd = ad;
+          _isInterstitialAdReady = true;
+          _showInterstitialAd(); // Afficher la pub dès qu'elle est prête
+        },
+        onAdFailedToLoad: (LoadAdError error) {
+          print(
+              'Échec du chargement d\'une annonce interstitielle: ${error.message}');
+          _isInterstitialAdReady = false;
+        },
+      ),
+    );
+  }
+
+
+ // Fonction pour afficher l'interstitiel/ Mode reel
+  /*  void _showInterstitialAd() {
+    if (_isInterstitialAdReady) {
+      _interstitialAd?.show();
+    } else {
+      print('L\'annonce interstitielle n\'est pas encore prête');
+    }
+  }   */
+
+  //mode test
+  void _showInterstitialAd() {
+    if (_isInterstitialAdReady && _interstitialAd != null) {
+      _interstitialAd?.show();
+      _interstitialAd = null; // Réinitialiser après affichage
+      _isInterstitialAdReady = false; // Recharger l'annonce après affichage
+    }
+  }
+
+  /*   // Fonction pour charger la bannière publicitaire
+  void _loadBannerAd() {
+    _bannerAd = BannerAd(
+      adUnitId: 'ca-app-pub-YOUR-BANNER-AD-UNIT-ID', // Remplacez par votre ID de bannière
+      request: AdRequest(),
+      size: AdSize.banner,
+      listener: BannerAdListener(
+        onAdLoaded: (Ad ad) {
+          setState(() {
+            _isBannerAdReady = true;
+          });
+        },
+        onAdFailedToLoad: (Ad ad, LoadAdError error) {
+          print('Failed to load a banner ad: ${error.message}');
+          _isBannerAdReady = false;
+          ad.dispose();
+        },
+      ),
+    );
+    _bannerAd.load();
+  } */
+
+
   final List<Category> categories = [
     Category(
       title: 'Emails',

@@ -91,13 +91,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [colorScheme.primary, colorScheme.secondary],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
+        color: Colors.white,
+        
+        // decoration: BoxDecoration(
+        //   gradient: LinearGradient(
+        //     colors: [colorScheme.primary, colorScheme.secondary],
+        //     begin: Alignment.topLeft,
+        //     end: Alignment.bottomRight,
+        //   ),
+        // ),
         child: Center(
           child: FadeTransition(
             opacity: _animation,
@@ -106,16 +108,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.vpn_key, size: 100, color: Colors.white), // Ton logo ou une icône
-                  SizedBox(height: 20),
-                  Text(
-                    'Générateur de Mot de Passe',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
+                Image.asset("assets/k.png",  height: 300,),
+                 
                 ],
               ),
             ),

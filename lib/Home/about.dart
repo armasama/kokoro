@@ -19,7 +19,7 @@ class AboutApp extends StatelessWidget {
             children: [
               Center(
                 child: Image.asset(
-                  'assets/rb.png',
+                  'assets/k.png',
                   height: 120,
                 ),
               ),

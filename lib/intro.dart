@@ -68,14 +68,14 @@ class _IntroViewState extends State<IntroView> {
           children: [
             Text(
               textAlign: TextAlign.justify,
-              "",
+              "Allons-y >",
               style: TextStyle(fontSize: 19.0, color: AppColors.Secon),
             ),
           ],
         ),
         image: Padding(
           padding: const EdgeInsets.only(top: 30),
-          child: Image.asset("assets/rb3.png"),
+          child: Image.asset("assets/r.png"),
         ),
         decoration: PageDecoration(
           pageColor: colorScheme.primary,

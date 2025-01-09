@@ -354,18 +354,30 @@ final List<QuestionQuiz> questions = [
   // Ajoutez les autres questions ici...
 ];
 
+
 class _QuizPageState extends State<QuizPage> {
   int currentQuestionIndex = 0;
   int scoreCorrect = 0;
   int scoreIncorrect = 0;
   bool answered = false;
   int? selectedOption;
+  List<QuestionQuiz> shuffledQuestions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    shuffleQuestions(); // Mélange les questions au début
+  }
+
+  void shuffleQuestions() {
+    shuffledQuestions = List.from(questions)..shuffle(); // Crée une copie mélangée des questions
+  }
 
   void checkAnswer(int index) {
     setState(() {
       answered = true;
       selectedOption = index;
-      if (index == questions[currentQuestionIndex].correctAnswerIndex) {
+      if (index == shuffledQuestions[currentQuestionIndex].correctAnswerIndex) {
         scoreCorrect++;
       } else {
         scoreIncorrect++;
@@ -377,7 +389,7 @@ class _QuizPageState extends State<QuizPage> {
     setState(() {
       answered = false;
       selectedOption = null;
-      if (currentQuestionIndex < questions.length - 1) {
+      if (currentQuestionIndex < shuffledQuestions.length - 1) {
         currentQuestionIndex++;
       } else {
         // Quiz terminé, affichez le score final
@@ -385,15 +397,24 @@ class _QuizPageState extends State<QuizPage> {
           context: context,
           builder: (context) => AlertDialog(
             backgroundColor: colorScheme.primary,
-            title: Text("Quiz Terminé!", style: TextStyle(color: AppColors.Secon),),
-            content: Text("Bonnes réponses : $scoreCorrect\nMauvaises réponses : $scoreIncorrect",  style: TextStyle(color: AppColors.Secon),),
+            title: Text(
+              "Quiz Terminé!",
+              style: TextStyle(color: AppColors.Secon),
+            ),
+            content: Text(
+              "Bonnes réponses : $scoreCorrect\nMauvaises réponses : $scoreIncorrect",
+              style: TextStyle(color: AppColors.Secon),
+            ),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                   resetQuiz();
                 },
-                child: Text("Recommencer" , style: TextStyle(color: AppColors.Secon),),
+                child: Text(
+                  "Recommencer",
+                  style: TextStyle(color: AppColors.Secon),
+                ),
               ),
             ],
           ),
@@ -409,6 +430,7 @@ class _QuizPageState extends State<QuizPage> {
       scoreIncorrect = 0;
       answered = false;
       selectedOption = null;
+      shuffleQuestions(); // Mélange les questions lors du reset
     });
   }
 
@@ -422,21 +444,21 @@ class _QuizPageState extends State<QuizPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(child: Image.asset("assets/quiz.png", height: 200,)),
+              Center(child: Image.asset("assets/quiz.png", height: 200)),
               Text(
-                "Question ${currentQuestionIndex + 1}/${questions.length}",
+                "Question ${currentQuestionIndex + 1}/${shuffledQuestions.length}",
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 20),
               Text(
-                questions[currentQuestionIndex].question,
+                shuffledQuestions[currentQuestionIndex].question,
                 style: TextStyle(fontSize: 18),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 20),
               Column(
                 children: List.generate(
-                  questions[currentQuestionIndex].options.length,
+                  shuffledQuestions[currentQuestionIndex].options.length,
                   (index) => GestureDetector(
                     onTap: answered ? null : () => checkAnswer(index),
                     child: Container(
@@ -445,7 +467,7 @@ class _QuizPageState extends State<QuizPage> {
                       margin: EdgeInsets.symmetric(vertical: 5),
                       decoration: BoxDecoration(
                         color: answered
-                            ? (index == questions[currentQuestionIndex].correctAnswerIndex
+                            ? (index == shuffledQuestions[currentQuestionIndex].correctAnswerIndex
                                 ? Colors.green
                                 : (index == selectedOption ? Colors.red : AppColors.Ter))
                             : colorScheme.primary,
@@ -453,7 +475,7 @@ class _QuizPageState extends State<QuizPage> {
                       ),
                       child: Center(
                         child: Text(
-                          questions[currentQuestionIndex].options[index],
+                          shuffledQuestions[currentQuestionIndex].options[index],
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.white, fontSize: 16),
                         ),
@@ -479,3 +501,138 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+
+
+// class _QuizPageState extends State<QuizPage> {
+//   int currentQuestionIndex = 0;
+//   int scoreCorrect = 0;
+//   int scoreIncorrect = 0;
+//   bool answered = false;
+//   int? selectedOption;
+
+//   void checkAnswer(int index) {
+//     setState(() {
+//       answered = true;
+//       selectedOption = index;
+//       if (index == questions[currentQuestionIndex].correctAnswerIndex) {
+//         scoreCorrect++;
+//       } else {
+//         scoreIncorrect++;
+//       }
+//     });
+//   }
+
+//   void nextQuestion() {
+//     setState(() {
+//       answered = false;
+//       selectedOption = null;
+//       if (currentQuestionIndex < questions.length - 1) {
+//         currentQuestionIndex++;
+//       } else {
+//         // Quiz terminé, affichez le score final
+//         showDialog(
+//           context: context,
+//           builder: (context) => AlertDialog(
+//             backgroundColor: colorScheme.primary,
+//             title: Text("Quiz Terminé!", style: TextStyle(color: AppColors.Secon),),
+//             content: Text("Bonnes réponses : $scoreCorrect\nMauvaises réponses : $scoreIncorrect",  style: TextStyle(color: AppColors.Secon),),
+//             actions: [
+//               TextButton(
+//                 onPressed: () {
+//                   Navigator.of(context).pop();
+//                   resetQuiz();
+//                 },
+//                 child: Text("Recommencer" , style: TextStyle(color: AppColors.Secon),),
+//               ),
+//             ],
+//           ),
+//         );
+//       }
+//     });
+//   }
+
+//   void resetQuiz() {
+//     setState(() {
+//       currentQuestionIndex = 0;
+//       scoreCorrect = 0;
+//       scoreIncorrect = 0;
+//       answered = false;
+//       selectedOption = null;
+//     });
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(title: Text("Quiz")),
+//       body: SingleChildScrollView(
+//         child: Padding(
+//           padding: const EdgeInsets.all(16.0),
+//           child: Column(
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             children: [
+//               Center(child: Image.asset("assets/quiz.png", height: 200,)),
+//               Text(
+//                 "Question ${currentQuestionIndex + 1}/${questions.length}",
+//                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+//               ),
+//               SizedBox(height: 20),
+//               Text(
+//                 questions[currentQuestionIndex].question,
+//                 style: TextStyle(fontSize: 18),
+//                 textAlign: TextAlign.center,
+//               ),
+//               SizedBox(height: 20),
+//               Column(
+//                 children: List.generate(
+//                   questions[currentQuestionIndex].options.length,
+//                   (index) => GestureDetector(
+//                     onTap: answered ? null : () => checkAnswer(index),
+//                     child: Container(
+//                       width: double.infinity,
+//                       padding: EdgeInsets.symmetric(vertical: 12),
+//                       margin: EdgeInsets.symmetric(vertical: 5),
+//                       decoration: BoxDecoration(
+//                         color: answered
+//                             ? (index == questions[currentQuestionIndex].correctAnswerIndex
+//                                 ? Colors.green
+//                                 : (index == selectedOption ? Colors.red : AppColors.Ter))
+//                             : colorScheme.primary,
+//                         borderRadius: BorderRadius.circular(8),
+//                       ),
+//                       child: Center(
+//                         child: Text(
+//                           questions[currentQuestionIndex].options[index],
+//                           textAlign: TextAlign.center,
+//                           style: TextStyle(color: Colors.white, fontSize: 16),
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//               if (answered)
+//                 Center(
+//                   child: Padding(
+//                     padding: const EdgeInsets.only(top: 20),
+//                     child: ElevatedButton(
+//                       onPressed: nextQuestion,
+//                       child: Text("Suivant"),
+//                     ),
+//                   ),
+//                 ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }

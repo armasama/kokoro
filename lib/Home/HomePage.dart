@@ -57,7 +57,7 @@ class _HomePageState extends State<HomePage> {
   
   // Variables pour gérer le timer d'inactivité
   Timer? _inactivityTimer;
-  final int _inactivityDuration = 1 * 60; // 5 minutes d'inactivité
+  final int _inactivityDuration = 6 * 60; // 5 minutes d'inactivité
   DateTime _lastActivityTime = DateTime.now();
 
   @override

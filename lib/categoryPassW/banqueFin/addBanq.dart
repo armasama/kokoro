@@ -170,8 +170,8 @@ class _AddBanPageState extends State<AddBanPage> {
                   Text('Longueur : ${passwordLength.toInt()}'),
                   Slider(
                     value: passwordLength,
-                    min: 4,
-                    max: 20,
+                    min: 10,
+                    max: 60,
                     divisions: 16,
                     label: passwordLength.toInt().toString(),
                     onChanged: (value) {

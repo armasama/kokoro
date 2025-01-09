@@ -314,7 +314,6 @@ class _HomePage1State extends State<HomePage1> {
     );
   }
 } */
- 
 
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/Home/quotesCarousel.dart';
@@ -325,6 +324,7 @@ import 'package:generateur_mdp/config/appColors.dart';
 import 'package:generateur_mdp/quizPage.dart';
 import 'package:generateur_mdp/savoir.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:marquee/marquee.dart';
 
 class HomePage1 extends StatefulWidget {
   @override
@@ -455,29 +455,27 @@ class _HomePage1State extends State<HomePage1> {
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          //crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Statistiques sur la cybersécurité
-            Card(
-              color: Colors.purple[50],
-              margin: EdgeInsets.only(bottom: 16),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 5, 16, 5),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Statistiques sur la cybersécurité",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 5),
-                    Text("80% des utilisateurs utilisent des mots de passe faibles."),
-                    SizedBox(height: 4),
-                    Text("40% ne changent jamais leur mot de passe."),
-                  ],
-                ),
-              ),
-            ),
+// Marquee(
+//             text: 'Bienvenue sur notre application ! Profitez de nos fonctionnalités innovantes 🎉',
+//             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+//             scrollAxis: Axis.horizontal, // Défilement horizontal
+//             crossAxisAlignment: CrossAxisAlignment.center,
+//             blankSpace: 50.0, // Espace vide entre les boucles
+//             velocity: 50.0, // Vitesse du défilement
+//             pauseAfterRound: Duration(seconds: 1), // Pause après chaque boucle
+//             startPadding: 10.0,
+//             accelerationDuration: Duration(seconds: 1),
+//             accelerationCurve: Curves.linear,
+//             decelerationDuration: Duration(milliseconds: 500),
+//             decelerationCurve: Curves.easeOut,
+//           ),
+
+// Marquee(
+//   text: 'There once was a boy who told this story about a boy: "',
+// ),
             SecurityTipCard(),
             QuotesCarousel(),
             SizedBox(height: 10),
@@ -491,15 +489,18 @@ class _HomePage1State extends State<HomePage1> {
                   title: "Le saviez-vous ?",
                   color: Colors.white,
                   onTap: () {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => Savoir()));
-                  }, colorI: Colors.yellow,
+                    Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => Savoir()));
+                  },
+                  colorI: Colors.yellow,
                 ),
                 buildCard(
                   icon: Icons.vpn_key,
                   title: "Mots de passe sécurisés pour vos comptes",
                   color: Colors.teal[100]!,
                   onTap: () {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => HomeGenerator()));
+                    Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => HomeGenerator()));
                   },
                   colorI: Colors.green,
                 ),
@@ -513,7 +514,8 @@ class _HomePage1State extends State<HomePage1> {
                   title: "Quiz : Êtes-vous un expert en sécurité ?",
                   color: Colors.white,
                   onTap: () {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizPage()));
+                    Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => QuizPage()));
                   },
                   colorI: Colors.orange,
                 ),
@@ -522,12 +524,46 @@ class _HomePage1State extends State<HomePage1> {
                   title: "Calculateur de force de mot de passe",
                   color: Colors.white,
                   onTap: () {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => PasswordStrengthCalculator()));
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => PasswordStrengthCalculator()));
                   },
                   colorI: Colors.blueAccent,
                 ),
               ],
             ),
+
+            SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Card(
+                  color: Colors.purple[50],
+                  margin: EdgeInsets.only(bottom: 16),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, 5, 16, 5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Statistiques sur la cybersécurité",
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        SizedBox(height: 5),
+                        Text(
+                            "80% des utilisateurs ont des mots de passe faibles."),
+                        SizedBox(height: 4),
+                        Text("40% ne changent jamais leur mot de passe."),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+
+        
+
           ],
         ),
       ),

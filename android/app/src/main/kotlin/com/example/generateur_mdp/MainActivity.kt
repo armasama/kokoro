@@ -1,4 +1,4 @@
-package com.example.generateur_mdp
+package com.arma.kokoro
 
 import io.flutter.embedding.android.FlutterActivity
 

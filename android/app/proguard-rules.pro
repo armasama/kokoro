@@ -1,0 +1,5 @@
+-keep class com.github.chinloyal.pusher_client.** { *; }
+-keep class com.google.android.gms.** { *; }
+-keep class com.google.maps.android.** { *; }
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.maps.android.**

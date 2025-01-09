@@ -1,9 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:label="generateur_mdp"
+        android:label="KôKôRô"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/k">
         <activity
             android:name=".MainActivity"
             android:exported="true"
