@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/Home/HomePage.dart';
 import 'package:generateur_mdp/auth/forgotPassword.dart';
@@ -48,16 +50,19 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-bool _isPasswordVisible = false;
+  bool _isPasswordVisible = false;
+  bool _isIndiceVisible = false;
   // Fonction pour authentification biométrique
   Future<void> authenticateWithBiometrics() async {
     bool isAuthenticated = false;
 
     try {
       isAuthenticated = await _localAuth.authenticate(
-        localizedReason: 'Utilisez votre empreinte digitale ou reconnaissance faciale pour vous connecter.',
+        localizedReason:
+            'Utilisez votre empreinte digitale ou reconnaissance faciale pour vous connecter.',
         options: AuthenticationOptions(
-          stickyAuth: true, // Pour forcer la biométrie jusqu'à ce que l'utilisateur réussisse ou échoue
+          stickyAuth:
+              true, // Pour forcer la biométrie jusqu'à ce que l'utilisateur réussisse ou échoue
         ),
       );
     } catch (e) {
@@ -85,7 +90,9 @@ bool _isPasswordVisible = false;
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(height: 30,),
+              SizedBox(
+                height: 30,
+              ),
               Text(
                 'Content de vous revoir',
                 style: TextStyle(
@@ -100,32 +107,36 @@ bool _isPasswordVisible = false;
               ),
               SizedBox(height: 30),
               // Champ pour le mot de passe
-             
+
               TextField(
-      controller: passwordController,
-      obscureText: !_isPasswordVisible, // Contrôle la visibilité du mot de passe
-      decoration: InputDecoration(
-        prefixIcon: Icon(Icons.lock, color: Theme.of(context).colorScheme.primary),
-        suffixIcon: GestureDetector(
-          onTap: () {
-            setState(() {
-              _isPasswordVisible = !_isPasswordVisible;
-            });
-          },
-          child: Icon(
-            _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-            color: Colors.grey,
-          ),
-        ),
-        hintText: 'Mot de passe',
-        filled: true,
-        fillColor: Colors.green[50],
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
-      ),
-    ),
+                controller: passwordController,
+                obscureText:
+                    !_isPasswordVisible, // Contrôle la visibilité du mot de passe
+                decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.lock,
+                      color: Theme.of(context).colorScheme.primary),
+                  suffixIcon: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _isPasswordVisible = !_isPasswordVisible;
+                      });
+                    },
+                    child: Icon(
+                      _isPasswordVisible
+                          ? Icons.visibility
+                          : Icons.visibility_off,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  hintText: 'Mot de passe',
+                  filled: true,
+                  fillColor: Colors.green[50],
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
               SizedBox(height: 10),
               // Lien pour le mot de passe oublié
               Row(
@@ -133,10 +144,9 @@ bool _isPasswordVisible = false;
                 children: [
                   TextButton(
                     onPressed: () {
-                       Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => ForgotPasswordPage()),
-                            );
-                      
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => ForgotPasswordPage()),
+                      );
                     },
                     child: Text(
                       "Mot de passe oublié ?",
@@ -145,14 +155,40 @@ bool _isPasswordVisible = false;
                   ),
                 ],
               ),
-            //  SizedBox(height: 10),
+              //  SizedBox(height: 10),
               // Affichage de l'indice du mot de passe, si disponible
               passwordHint != null
                   ? Padding(
                       padding: const EdgeInsets.only(top: 8.0),
-                      child: Text(
-                        "Indice: $passwordHint",
-                        style: TextStyle(color: AppColors.Secon),
+                      child: Column(
+                        children: [
+                          _isIndiceVisible
+                              ? Text(
+                                  "Indice: $passwordHint",
+                                  style: TextStyle(color: AppColors.Secon),
+                                )
+                              : Container(),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                setState(() {
+                                  _isIndiceVisible = true;
+                                });
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.Ter,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              child: Text( 
+                                "Afficher l'indice",
+                                style: TextStyle(fontSize: 18),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     )
                   : Container(),
@@ -186,7 +222,7 @@ bool _isPasswordVisible = false;
               ),
               SizedBox(height: 20),
               // Bouton pour l'authentification biométrique
-             /*  SizedBox(
+              /*  SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: authenticateWithBiometrics, // Authentification biométrique

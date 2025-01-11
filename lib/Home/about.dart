@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/categoryPass.dart';
 
@@ -31,6 +33,7 @@ class AboutApp extends StatelessWidget {
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,
+                    decoration: TextDecoration.underline,
                   ),
                 ),
               ),
@@ -47,18 +50,22 @@ class AboutApp extends StatelessWidget {
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,
+                    decoration: TextDecoration.underline,
                   ),
                 ),
               ),
               SizedBox(height: 10),
               ..._buildFeatureList(),
               SizedBox(height: 20),
-              Text(
-                'Pourquoi la sécurité des mots de passe est-elle importante ?',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
+              Center(
+                child: Text(
+                  'Pourquoi la sécurité des mots de passe est-elle importante ?',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
+                    decoration: TextDecoration.underline,
+                  ),
                 ),
               ),
               SizedBox(height: 10),
@@ -67,12 +74,15 @@ class AboutApp extends StatelessWidget {
                 style: TextStyle(fontSize: 18, color: Colors.black87),
               ),
               SizedBox(height: 20),
-              Text(
-                'Contactez-nous',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
+              Center(
+                child: Text(
+                  'Contactez-nous',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
+                    decoration: TextDecoration.underline,
+                  ),
                 ),
               ),
               SizedBox(height: 10),

@@ -45,7 +45,7 @@ class _PasswordListPageState extends State<PasswordListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Liste des mots de passe')),
+      appBar: AppBar(title: Center(child: Text('Liste des mots de passe'))),
       body: mdps.isEmpty
           ? Center(child: Text('Aucun mot de passe enregistré'))
           : ListView.builder(

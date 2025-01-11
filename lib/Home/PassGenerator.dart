@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 /* import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/liste_mdp.dart';
@@ -292,15 +294,14 @@ class _PassGeneratorPageState extends State<PassGeneratorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Générateur de mot de passe')),
-    //  backgroundColor: colorScheme.primary,
+      appBar: AppBar(title: Center(child: Text('Générateur Rapide'))),
+      //  backgroundColor: colorScheme.primary,
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              
               TextField(
                 readOnly: true,
                 controller: _controller..text = genMdp,
@@ -308,14 +309,17 @@ class _PassGeneratorPageState extends State<PassGeneratorPage> {
                   prefixIcon: Icon(Icons.vpn_key, color: colorScheme.primary),
                   border: OutlineInputBorder(),
                   labelText: 'Mot de passe généré',
-                   suffixIcon: IconButton(onPressed: (){
-                    if (genMdp.isNotEmpty) {
-                    _copyToClipboard(genMdp);
-                  }
-                  }, icon: Icon(Icons.copy, color: colorScheme.primary,)),
+                  suffixIcon: IconButton(
+                      onPressed: () {
+                        if (genMdp.isNotEmpty) {
+                          _copyToClipboard(genMdp);
+                        }
+                      },
+                      icon: Icon(
+                        Icons.copy,
+                        color: colorScheme.primary,
+                      )),
                 ),
-
-              
               ),
               SizedBox(height: 20),
 
@@ -386,7 +390,7 @@ class _PassGeneratorPageState extends State<PassGeneratorPage> {
                     value: passwordLength,
                     min: 10,
                     max: 60,
-                    divisions: 16,
+                    divisions: 25,
                     label: passwordLength.toInt().toString(),
                     onChanged: (value) {
                       setState(() {
@@ -396,6 +400,7 @@ class _PassGeneratorPageState extends State<PassGeneratorPage> {
                   ),
                 ],
               ),
+
               SizedBox(height: 20),
 
               // Bouton pour générer le mot de passe
@@ -409,7 +414,7 @@ class _PassGeneratorPageState extends State<PassGeneratorPage> {
                 },
                 child: Text('Générer'),
               ),
-             // SizedBox(height: 20),
+              // SizedBox(height: 20),
 
               // Bouton pour enregistrer le mot de passe
               ElevatedButton(

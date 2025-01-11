@@ -4,6 +4,7 @@ import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/intro.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:spring/spring.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -100,21 +101,28 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         //     end: Alignment.bottomRight,
         //   ),
         // ),
-        child: Center(
-          child: FadeTransition(
-            opacity: _animation,
-            child: Transform.rotate(
-              angle: _controller.value * 2 * 3.14159, // Rotation complète
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                Image.asset("assets/k.png",  height: 300,),
-                 
-                ],
-              ),
+        child:  Center(
+          child: Spring.scale(
+            start: 0.2,
+            end: 0.8,
+            animDuration: const Duration(seconds: 10),
+            delay: const Duration(milliseconds: 2),
+            child: Image.asset(
+              "assets/k.png",  height: 300,
             ),
+            // animStatus: (AnimStatus status) {
+            //   if (status == AnimStatus.completed) {
+            //     /* Navigator.push(
+            //         context,
+            //         MaterialPageRoute(
+            //             builder: (context) => const OnBoardingPage())); */
+            //       Navigator.pushNamedAndRemoveUntil(
+            //         context, dividerR, (route) => false);      
+            //   }
+            // },
           ),
-        ),
+        )
+        ,
       ),
     );
   }

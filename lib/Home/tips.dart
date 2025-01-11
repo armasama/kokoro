@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/config/appColors.dart';
 
@@ -41,7 +43,6 @@ class SecurityTipCard extends StatelessWidget {
   "Méfie-toi des publicités suspectes qui peuvent contenir des malwares ou des liens vers des sites de phishing.",
   "Active un mot de passe ou une méthode de verrouillage sur ton téléphone pour le protéger contre les accès non autorisés.",
   "Évite d'utiliser ton compte principal pour des inscriptions à des sites peu fiables. Utilise une adresse email secondaire pour cela.",
-
   "Sécurise ta connexion à Internet en utilisant un routeur qui prend en charge les dernières normes de sécurité (comme WPA3)."
 ];
 
@@ -57,9 +58,19 @@ class SecurityTipCard extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 16),
       child: Padding(
         padding: EdgeInsets.all(16),
-        child: Text(
-          '« $dailyTip » – Astuce de sécurité du jour',
-          style: TextStyle(fontSize: 18, fontStyle: FontStyle.italic, fontWeight: FontWeight.bold),
+        child: Column(
+          children: [
+            Center(
+              child: Text(
+                '« $dailyTip » ',
+                style: TextStyle(fontSize: 14, ),
+              ),
+            ),
+             Text(
+              '– Astuce de sécurité du jour -',
+              style: TextStyle(fontSize: 18, fontStyle: FontStyle.italic, fontWeight: FontWeight.bold),
+            ),
+          ],
         ),
       ),
     );
