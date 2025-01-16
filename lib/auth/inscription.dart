@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/config/appColors.dart';
@@ -44,7 +46,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     bool hasUppercase = password.contains(RegExp(r'[A-Z]'));
     bool hasLowercase = password.contains(RegExp(r'[a-z]'));
     bool hasDigits = password.contains(RegExp(r'[0-9]'));
-    bool hasSpecialCharacters = password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'));
+    bool hasSpecialCharacters =
+        password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'));
 
     int strengthCount = 0;
     if (hasUppercase) strengthCount++;
@@ -69,13 +72,89 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> saveUserData() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString('name', firstNameController.text);
+    await prefs.setString('lname', lastNameController.text);
     await prefs.setString('password', passwordController.text);
     await prefs.setString('hint', hintController.text);
     await prefs.setString('securityQuestion', selectedQuestion!);
     await prefs.setString('securityAnswer', answerController.text);
   }
 
+  // void register() async {
+  //   if (!isPasswordStrong(passwordController.text)) {
+  //     setState(() {
+  //       errorText = "Le mot de passe doit être fort.";
+  //     });
+  //     return; // Ne pas continuer si le mot de passe n'est pas fort
+  //   }
+
+  //   if (passwordController.text != confirmPasswordController.text) {
+  //     setState(() {
+  //       errorText = "Les mots de passe ne sont pas identiques.";
+  //     });
+  //   } else if (firstNameController.text == "" ||
+  //       lastNameController.text == "") {
+  //     setState(() {
+  //       errorText = "Entrez votre nom et votre prénom";
+  //     });
+  //   } else if (passwordController.text == "" ||
+  //       confirmPasswordController.text == "") {
+  //     setState(() {
+  //       errorText = "Entrez le mot de passe";
+  //     });
+  //   } else if (hintController.text.isEmpty) {
+  //     setState(() {
+  //       errorText = "Veuillez entrer l'indice.";
+  //     });
+  //   } else if (selectedQuestion == null) {
+  //     setState(() {
+  //       errorText = "Veuillez sélectionner une question de sécurité.";
+  //     });
+  //   } else if (answerController.text.isEmpty) {
+  //     setState(() {
+  //       errorText = "Veuillez répondre à la question de sécurité.";
+  //     });
+  //   } else if (!agreeToPolicy) {
+  //     setState(() {
+  //       errorText = "Vous devez accepter la politique de confidentialité.";
+  //     });
+  //   } else {
+  //     setState(() {
+  //       errorText = '';
+  //     });
+  //     // Enregistrer l'utilisateur dans SharedPreferences
+  //     await saveUserData();
+
+  //     // Marquer que l'utilisateur est connecté
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     await prefs.setBool('isLoggedIn', true);
+
+  //     // Naviguer vers la page de connexion (LoginScreen)
+  //     Navigator.of(context).pushReplacement(
+  //       MaterialPageRoute(builder: (context) => LoginScreen()),
+  //     );
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text('Inscription réussie !')),
+  //     );
+  //   }
+  // }
+
   void register() async {
+    // Vérification des champs requis
+    if (firstNameController.text.isEmpty ||
+        lastNameController.text.isEmpty ||
+        passwordController.text.isEmpty ||
+        confirmPasswordController.text.isEmpty ||
+        hintController.text.isEmpty ||
+        selectedQuestion == null ||
+        answerController.text.isEmpty ||
+        !agreeToPolicy) {
+      setState(() {
+        errorText = "Veuillez remplir tous les champs obligatoires.";
+      });
+      return;
+    }
+
+    // Vérification de la force du mot de passe
     if (!isPasswordStrong(passwordController.text)) {
       setState(() {
         errorText = "Le mot de passe doit être fort.";
@@ -83,55 +162,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return; // Ne pas continuer si le mot de passe n'est pas fort
     }
 
+    // Vérification de la correspondance des mots de passe
     if (passwordController.text != confirmPasswordController.text) {
       setState(() {
         errorText = "Les mots de passe ne sont pas identiques.";
       });
-    } else if (firstNameController.text == "" ||
-        lastNameController.text == "") {
-      setState(() {
-        errorText = "Entrez votre nom et votre prénom";
-      });
-    } else if (passwordController.text == "" ||
-        confirmPasswordController.text == "") {
-      setState(() {
-        errorText = "Entrez le mot de passe";
-      });
-    } else if (hintController.text.isEmpty) {
-      setState(() {
-        errorText = "Veuillez entrer l'indice.";
-      });
-    } else if (selectedQuestion == null) {
-      setState(() {
-        errorText = "Veuillez sélectionner une question de sécurité.";
-      });
-    } else if (answerController.text.isEmpty) {
-      setState(() {
-        errorText = "Veuillez répondre à la question de sécurité.";
-      });
-    } else if (!agreeToPolicy) {
-      setState(() {
-        errorText = "Vous devez accepter la politique de confidentialité.";
-      });
-    } else {
-      setState(() {
-        errorText = '';
-      });
-      // Enregistrer l'utilisateur dans SharedPreferences
-      await saveUserData();
-
-      // Marquer que l'utilisateur est connecté
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('isLoggedIn', true);
-
-      // Naviguer vers la page de connexion (LoginScreen)
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => LoginScreen()),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Inscription réussie !')),
-      );
+      return;
     }
+
+    // Enregistrer l'utilisateur dans SharedPreferences
+    await saveUserData();
+
+    // Marquer que l'utilisateur est connecté
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', true);
+
+    // Naviguer vers la page de connexion (LoginScreen)
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (context) => LoginScreen()),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Inscription réussie !'), backgroundColor: AppColors.Ter,),
+    );
   }
 
   @override
@@ -146,7 +198,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 IconButton(
-                  icon: Icon(Icons.arrow_back, color: AppColors.Ter),
+                  icon: Icon(Icons.arrow_back, color: colorScheme.primary),
                   onPressed: () {},
                 ),
                 Center(
@@ -219,7 +271,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        isPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: colorScheme.primary,
                       ),
                       onPressed: () {
@@ -245,7 +299,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        isConfirmPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                         color: colorScheme.primary,
                       ),
                       onPressed: () {
@@ -257,58 +313,95 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 SizedBox(height: 20),
-                Text(
-                  'Force du mot de passe : $passwordStrength',
-                  style: TextStyle(
-                    color: passwordStrength == 'Fort'
-                        ? Colors.green
-                        : passwordStrength == 'Moyen'
-                            ? Colors.orange
-                            : Colors.red,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 20),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Critères du mot de passe :',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      'Force du mot de passe : $passwordStrength',
+                      style: TextStyle(
+                        color: passwordStrength == 'Fort'
+                            ? Colors.green
+                            : passwordStrength == 'Moyen'
+                                ? Colors.orange
+                                : Colors.red,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                    Row(
+                  ],
+                ),
+                SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.check, color: passwordController.text.length >= 8 ? Colors.green : Colors.red),
-                        SizedBox(width: 5),
-                        Text('Au moins 8 caractères'),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(Icons.check, color: passwordController.text.contains(RegExp(r'[A-Z]')) ? Colors.green : Colors.red),
-                        SizedBox(width: 5),
-                        Text('Au moins une majuscule'),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(Icons.check, color: passwordController.text.contains(RegExp(r'[a-z]')) ? Colors.green : Colors.red),
-                        SizedBox(width: 5),
-                        Text('Au moins une minuscule'),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(Icons.check, color: passwordController.text.contains(RegExp(r'[0-9]')) ? Colors.green : Colors.red),
-                        SizedBox(width: 5),
-                        Text('Au moins un chiffre'),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Icon(Icons.check, color: passwordController.text.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]')) ? Colors.green : Colors.red),
-                        SizedBox(width: 5),
-                        Text('Au moins un caractère spécial'),
+                        Text(
+                          'Critères du mot de passe :',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: Colors.white),
+                        ),
+                        Row(
+                          children: [
+                            Icon(Icons.check,
+                                color: passwordController.text.length >= 8
+                                    ? Colors.green
+                                    : Colors.red),
+                            SizedBox(width: 5),
+                            Text(
+                              'Au moins 8 caractères',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Icon(Icons.check,
+                                color: passwordController.text
+                                        .contains(RegExp(r'[A-Z]'))
+                                    ? Colors.green
+                                    : Colors.red),
+                            SizedBox(width: 5),
+                            Text('Au moins une majuscule',
+                                style: TextStyle(color: Colors.white)),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Icon(Icons.check,
+                                color: passwordController.text
+                                        .contains(RegExp(r'[a-z]'))
+                                    ? Colors.green
+                                    : Colors.red),
+                            SizedBox(width: 5),
+                            Text('Au moins une minuscule',
+                                style: TextStyle(color: Colors.white)),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Icon(Icons.check,
+                                color: passwordController.text
+                                        .contains(RegExp(r'[0-9]'))
+                                    ? Colors.green
+                                    : Colors.red),
+                            SizedBox(width: 5),
+                            Text('Au moins un chiffre',
+                                style: TextStyle(color: Colors.white)),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Icon(Icons.check,
+                                color: passwordController.text
+                                        .contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))
+                                    ? Colors.green
+                                    : Colors.red),
+                            SizedBox(width: 5),
+                            Text('Au moins un caractère spécial',
+                                style: TextStyle(color: Colors.white)),
+                          ],
+                        ),
                       ],
                     ),
                   ],
@@ -349,7 +442,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         });
                       },
                       isExpanded: true,
-                      items: questions.map<DropdownMenuItem<String>>((String value) {
+                      items: questions
+                          .map<DropdownMenuItem<String>>((String value) {
                         return DropdownMenuItem<String>(
                           value: value,
                           child: Text(value),
@@ -368,7 +462,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextField(
                   controller: answerController,
                   decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.question_answer, color: colorScheme.primary),
+                    prefixIcon:
+                        Icon(Icons.question_answer, color: colorScheme.primary),
                     hintText: 'Réponse à la question',
                     filled: true,
                     fillColor: Colors.green[50],

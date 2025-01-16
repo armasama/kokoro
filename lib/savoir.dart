@@ -1,4 +1,6 @@
 
+// ignore_for_file: prefer_const_constructors
+
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/categoryPass.dart';
 
@@ -66,7 +68,7 @@ class Savoir extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Le saviez-vous ?'),
+        title: Text('Le Saviez-vous ?'),
         backgroundColor: colorScheme.primary,
       ),
       body: Container(

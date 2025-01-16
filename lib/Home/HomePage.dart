@@ -57,7 +57,7 @@ class _HomePageState extends State<HomePage> {
   
   // Variables pour gérer le timer d'inactivité
   Timer? _inactivityTimer;
-  final int _inactivityDuration = 6 * 60; // 5 minutes d'inactivité
+  final int _inactivityDuration = 10 * 60; // 5 minutes d'inactivité
   DateTime _lastActivityTime = DateTime.now();
 
   @override
@@ -94,7 +94,7 @@ class _HomePageState extends State<HomePage> {
   // Rediriger vers la page de connexion après inactivité
   void _redirectToLogin() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isLoggedIn', false); // Marquer l'utilisateur comme déconnecté
+    await prefs.setBool('isLoggedIn', true); // Marquer l'utilisateur comme déconnecté
 
     Navigator.pushReplacement(
       context,
@@ -126,7 +126,7 @@ class _HomePageState extends State<HomePage> {
               icon: Showcase(
                 key: _homeTabKey,
                 title: 'Accueil',
-                description: 'C\'est l\'écran principal, tu peux naviguer vers ici.',
+                description: 'Naviguez vers toutes les fonctionnalités ici',
                 child: Icon(
                   Icons.home,
                   color: AppColors.White,
@@ -158,10 +158,10 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             TabItem(
-              title: 'A propos',
+              title: 'À propos',
               icon: Showcase(
                 key: _aboutTabKey,
-                title: 'A propos',
+                title: 'À propos',
                 description: 'Obtiens plus d\'informations sur l\'application.',
                 child: Icon(
                   Icons.info,

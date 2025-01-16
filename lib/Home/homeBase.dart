@@ -1,4 +1,4 @@
-// ignore_for_file: prefer_const_constructors
+// ignore_for_file: prefer_const_constructors, unused_element, sized_box_for_whitespace
 
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/Home/quotesCarousel.dart';
@@ -10,6 +10,7 @@ import 'package:generateur_mdp/quizPage.dart';
 import 'package:generateur_mdp/savoir.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:marquee/marquee.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomePage1 extends StatefulWidget {
   @override
@@ -32,6 +33,17 @@ class _HomePage1State extends State<HomePage1> {
     // TODO: implement initState
     super.initState();
     //  _loadInterstitialAd();
+    loadUser();
+  }
+
+  String? nom, prenom;
+
+  Future<void> loadUser() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      nom = prefs.getString('name');
+      prenom = prefs.getString('lname');
+    });
   }
 
   void _loadInterstitialAd() {
@@ -142,6 +154,22 @@ class _HomePage1State extends State<HomePage1> {
         child: Column(
           //crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text("Session active:",
+                    style: TextStyle(
+                        color: AppColors.Secon,
+                        fontSize:18,
+                        decoration: TextDecoration.underline)),
+                         Text(" $nom $prenom",
+                    style: TextStyle(
+                        color: AppColors.Secon,
+                         fontSize:18,
+                       )),
+              ],
+            ),
+            SizedBox(height: 20),
             Container(
               height: 20, // Définissez une hauteur explicite pour le conteneur
               //              decoration: BoxDecoration(

@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 /* import 'package:flutter/material.dart';
 import 'package:generateur_mdp/model/quizModel.dart';
 
@@ -445,15 +447,19 @@ class _QuizPageState extends State<QuizPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(child: Image.asset("assets/quiz.png", height: 200)),
-              Text(
-                "Question ${currentQuestionIndex + 1}/${shuffledQuestions.length}",
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              Center(
+                child: Text(
+                  "Question ${currentQuestionIndex + 1}/${shuffledQuestions.length}",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
               ),
               SizedBox(height: 20),
-              Text(
-                shuffledQuestions[currentQuestionIndex].question,
-                style: TextStyle(fontSize: 18),
-                textAlign: TextAlign.center,
+              Center(
+                child: Text(
+                  shuffledQuestions[currentQuestionIndex].question,
+                  style: TextStyle(fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
               ),
               SizedBox(height: 20),
               Column(
@@ -490,7 +496,10 @@ class _QuizPageState extends State<QuizPage> {
                     padding: const EdgeInsets.only(top: 20),
                     child: ElevatedButton(
                       onPressed: nextQuestion,
-                      child: Text("Suivant"),
+                      child: Text("Suivant", style:TextStyle(
+                        fontSize:18,
+                      )),
+                      
                     ),
                   ),
                 ),

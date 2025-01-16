@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:generateur_mdp/auth/inscription.dart';
 import 'package:generateur_mdp/Home/HomePage.dart';
 import 'package:generateur_mdp/config/appColors.dart';
@@ -68,7 +70,7 @@ class _IntroViewState extends State<IntroView> {
           children: [
             Text(
               textAlign: TextAlign.justify,
-              "Allons-y >",
+              "Commencez >",
               style: TextStyle(fontSize: 19.0, color: AppColors.Secon),
             ),
           ],

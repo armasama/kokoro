@@ -92,7 +92,7 @@ class AboutApp extends StatelessWidget {
               ),
               SizedBox(height: 5),
               Text(
-                'support@savoirapp.com',
+                'armasama7@gmail.com',
                 style: TextStyle(
                   fontSize: 18,
                   color: colorScheme.primary,

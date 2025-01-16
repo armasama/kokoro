@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:flutter/material.dart';
 
 class PasswordStrengthCalculator extends StatefulWidget {
@@ -77,7 +79,7 @@ final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Calculateur de force de mot de passe'),
+        title: Text('Calculateur de force'),
         backgroundColor: colorScheme.primary,
       ),
       body: SingleChildScrollView(
@@ -85,7 +87,7 @@ final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
           padding: const EdgeInsets.all(16.0), 
           child: Column(
             children: [
-              Image.asset("assets/f.jpg", height: 200,),
+              Image.asset("assets/k.png", height: 200,),
               TextField(
                 onChanged: _calculateStrength,
                 decoration: InputDecoration(
