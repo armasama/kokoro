@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/categoryPass.dart';
+import 'package:generateur_mdp/main.dart';
+import 'package:generateur_mdp/model/inactive.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,46 +14,96 @@ class ListEcomPage extends StatefulWidget {
   _ListEcomPageState createState() => _ListEcomPageState();
 }
 
-class _ListEcomPageState extends State<ListEcomPage> {
+class _ListEcomPageState extends State<ListEcomPage> with RouteAware {
+
+@override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+    InactivityHandler().startTimer(context);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    InactivityHandler().stopTimer();
+    super.dispose();
+  }
+
+// Variables pour gérer le timer d'inactivité
+  Timer? _inactivityTimer;
+  // 5 minutes d'inactivité
+  DateTime _lastActivityTime = DateTime.now();
+  // Réinitialiser le timer à chaque interaction de l'utilisateur
+  void _resetInactivityTimer() {
+    _lastActivityTime = DateTime.now();
+    _inactivityTimer?.cancel(); // Annule le timer existant
+    _startInactivityTimer(); // Redémarre le timer à chaque interaction
+  }
+
+  void _startInactivityTimer() {
+    _inactivityTimer = Timer(Duration(minutes: 3), _checkInactivity);
+  }
+
+  void _checkInactivity() {
+    if (DateTime.now().difference(_lastActivityTime) >= Duration(minutes: 3)) {
+      _redirectToLogin();
+    } else {
+      _startInactivityTimer(); // Redémarre le timer si l'utilisateur est encore actif
+    }
+  }
+
+  void _redirectToLogin() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', false);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => LoginScreen()),
+    );
+  }
+
   List<String> AccountsE = [];
 
   @override
   void initState() {
     super.initState();
+     InactivityHandler().stopTimer();
+    print("timer stop");
     _loadEcomAccounts();
   }
 
- Future<void> _loadEcomAccounts() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  List<String> accounts = prefs.getStringList('ecom') ?? [];
+  Future<void> _loadEcomAccounts() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    List<String> accounts = prefs.getStringList('ecom') ?? [];
 
-       // Créez une instance de DateFormat pour le format de date spécifique
+    // Créez une instance de DateFormat pour le format de date spécifique
     DateFormat dateFormat = DateFormat('dd-MM-yyyy – kk:mm');
 
     // Trier les comptes par date d'enregistrement (du plus récent au plus ancien)
     accounts.sort((a, b) {
-      final dateA = a.split(' - ')[3]; // Assurez-vous que la date est à la 4ème position
+      final dateA =
+          a.split(' - ')[3]; // Assurez-vous que la date est à la 4ème position
       final dateB = b.split(' - ')[3];
 
       // Vérifiez si les dates sont valides
       try {
         final parsedDateA = dateFormat.parse(dateA);
         final parsedDateB = dateFormat.parse(dateB);
-        return parsedDateB.compareTo(parsedDateA); // Inverser pour du plus récent au plus ancien
+        return parsedDateB.compareTo(
+            parsedDateA); // Inverser pour du plus récent au plus ancien
       } catch (e) {
         // Si la date n'est pas valide, on ne change pas l'ordre
         return 0;
       }
     });
 
-  setState(() {
-    AccountsE = accounts;
-  });
+    setState(() {
+      AccountsE = accounts;
+    });
 
-  // Debugging pour vérifier que les données sont bien chargées
-  print('Comptes chargés: $AccountsE');
-}
-
+    // Debugging pour vérifier que les données sont bien chargées
+    print('Comptes chargés: $AccountsE');
+  }
 
   Future<void> _deleteEmailAccount(int index) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -56,7 +111,8 @@ class _ListEcomPageState extends State<ListEcomPage> {
     await prefs.setStringList('ecom', AccountsE);
     setState(() {});
   }
-   Future<void> _copyToClipboard(String password) async {
+
+  Future<void> _copyToClipboard(String password) async {
     await Clipboard.setData(ClipboardData(text: password));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Mot de passe copié')),
@@ -65,78 +121,117 @@ class _ListEcomPageState extends State<ListEcomPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Liste des Comptes'),
-      ),
-      body: AccountsE.isEmpty
-          ? Center(child: Text('Aucun compte enregistré'))
-          : ListView.builder(
-              itemCount: AccountsE.length,
-              itemBuilder: (context, index) {
-                // Chaque entrée dans 'emailAccounts' est sous forme de chaîne, par exemple :
-                // "Gmail - nom_utilisateur - mot_de_passe - date_enregistrement"
-                final accountData = AccountsE[index].split(' - ');
-                final title = accountData[0];
-                final username = accountData[1];
-                final password = accountData[2];
-                final date = accountData.length > 3 ? accountData[3] : '';
-
-                return Card(
-                  margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  child: ListTile(
-                    title: Text(title),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Nom d’utilisateur : $username'),
-                        Text('Date d’enregistrement : $date'),
-                      ],
-                    ),
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (value) {
-                        if (value == 'Voir le mot de passe') {
-                          showDialog(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text('Mot de passe'),
-                              content: Row(
-                                children: [
-                                  Text(password),
-                                 IconButton(onPressed: (){
-                    if (password.isNotEmpty) {
-                    _copyToClipboard(password);
-                  }
-                  }, icon: Icon(Icons.copy, color: colorScheme.primary,)),
-                                ],
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: Text('Fermer'),
+    return GestureDetector(
+       onTap: () {
+        // Réinitialisez le timer d'inactivité à chaque interaction
+        setState(() {
+          _resetInactivityTimer();
+          print("timer annuler quiz");
+        });
+        InactivityHandler().userInteraction(context);
+      },
+      onPanUpdate: (details) {
+        InactivityHandler().userInteraction(context);
+        setState(() {
+          _resetInactivityTimer();
+          print("timer annuler quiz scrol");
+        });
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Liste des Comptes'),
+        ),
+        body: AccountsE.isEmpty
+            ? Center(child: Text('Aucun compte enregistré'))
+            : ListView.builder(
+                itemCount: AccountsE.length,
+                itemBuilder: (context, index) {
+                  // Chaque entrée dans 'emailAccounts' est sous forme de chaîne, par exemple :
+                  // "Gmail - nom_utilisateur - mot_de_passe - date_enregistrement"
+                  final accountData = AccountsE[index].split(' - ');
+                  final title = accountData[0];
+                  final username = accountData[1];
+                  final password = accountData[2];
+                  final date = accountData.length > 3 ? accountData[3] : '';
+      
+                  return GestureDetector(
+                     onTap: () {
+        // Réinitialisez le timer d'inactivité à chaque interaction
+        setState(() {
+          _resetInactivityTimer();
+          print("timer annuler quiz");
+        });
+        InactivityHandler().userInteraction(context);
+      },
+      onPanUpdate: (details) {
+        InactivityHandler().userInteraction(context);
+        setState(() {
+          _resetInactivityTimer();
+          print("timer annuler quiz scrol");
+        });
+      },
+                    child: Card(
+                      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                      child: ListTile(
+                        title: Text(title),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Nom d’utilisateur : $username'),
+                            Text('Date d’enregistrement : $date'),
+                          ],
+                        ),
+                        trailing: PopupMenuButton<String>(
+                          onSelected: (value) {
+                            if (value == 'Voir le mot de passe') {
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: Text('Mot de passe'),
+                                  content: Row(
+                                    children: [
+                                      Text(password),
+                                      IconButton(
+                                          onPressed: () {
+                                            if (password.isNotEmpty) {
+                                              _copyToClipboard(password);
+                                            }
+                                          },
+                                          icon: Icon(
+                                            Icons.copy,
+                                            color: colorScheme.primary,
+                                          )),
+                                    ],
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: Text('Fermer'),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              );
+                            } else if (value == 'Supprimer') {
+                              _deleteEmailAccount(index);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem(
+                              value: 'Voir le mot de passe',
+                              child: Text('Voir le mot de passe'),
                             ),
-                          );
-                        } else if (value == 'Supprimer') {
-                          _deleteEmailAccount(index);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'Voir le mot de passe',
-                          child: Text('Voir le mot de passe'),
+                            PopupMenuItem(
+                              value: 'Supprimer',
+                              child: Text('Supprimer'),
+                            ),
+                          ],
                         ),
-                        PopupMenuItem(
-                          value: 'Supprimer',
-                          child: Text('Supprimer'),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
+      ),
     );
   }
 }

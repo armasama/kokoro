@@ -1,7 +1,6 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'package:generateur_mdp/auth/inscription.dart';
-import 'package:generateur_mdp/Home/HomePage.dart';
 import 'package:generateur_mdp/config/appColors.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:flutter/material.dart';
@@ -100,33 +99,13 @@ class _IntroViewState extends State<IntroView> {
     return IntroductionScreen(
       pages: getPages(),
       onDone: () async {
-        // Marque que l'utilisateur a vu l'intro
-        SharedPreferences preferences = await SharedPreferences.getInstance();
-        preferences.setBool("hasSeenIntro", true);
-
-        // Vérification si l'utilisateur est connecté
-        bool isLoggedIn = preferences.getBool('isLoggedIn') ?? false;
-        bool isBiometricEnabled = preferences.getBool('isBiometricEnabled') ?? false; // Vérification de la biométrie
-
-        // Naviguer en fonction de l'état de connexion et de biométrie
-        if (!isLoggedIn) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => RegisterScreen()),
-          );
-        } else {
-          if (isBiometricEnabled) {
-            // Si la biométrie est activée, redirige vers la page d'accueil après authentification biométrique
-            // (Cela se gère plus dans SplashScreen ou LoginScreen)
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => HomePage()),
-            );
-          } else {
-            // Sinon, rediriger vers la HomePage sans passer par la biométrie
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => HomePage()),
-            );
-          }
-        }
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setBool(
+            'isFirstTime', false); // Marque que c'est plus la première fois
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => RegisterScreen()),
+        );
       },
       showSkipButton: true,
       skip: Text(

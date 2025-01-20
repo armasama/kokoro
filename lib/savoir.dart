@@ -1,10 +1,44 @@
-
 // ignore_for_file: prefer_const_constructors
 
-import 'package:flutter/material.dart';
-import 'package:generateur_mdp/categoryPass.dart';
+import 'dart:async';
 
-class Savoir extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:generateur_mdp/auth/login.dart';
+import 'package:generateur_mdp/categoryPass.dart';
+import 'package:generateur_mdp/main.dart';
+import 'package:generateur_mdp/model/inactive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class Savoir extends StatefulWidget {
+  @override
+  State<Savoir> createState() => _SavoirState();
+}
+
+class _SavoirState extends State<Savoir> with RouteAware {
+  @override
+  void initState() {
+    // TODO: implement initState
+
+    InactivityHandler().stopTimer();
+   // _resetInactivityTimer();
+    super.initState();
+  }
+
+   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+    InactivityHandler().startTimer(context);
+  }
+
+  @override
+  void dispose() {
+     routeObserver.unsubscribe(this);
+     InactivityHandler().stopTimer();
+    _resetInactivityTimer();
+    super.dispose();
+  }
+
   final List<String> facts = [
     "Le saviez-vous ? Les mots de passe faibles sont la première cause de piratage.",
     "Le saviez-vous ? Utiliser la double authentification réduit de 99% le risque de piratage.",
@@ -64,46 +98,110 @@ class Savoir extends StatelessWidget {
     "Le saviez-vous ? Les utilisateurs doivent être prudents lorsqu'ils se connectent à des réseaux Wi-Fi publics.",
   ];
 
+  // Variables pour gérer le timer d'inactivité
+  Timer? _inactivityTimer;
+
+  DateTime _lastActivityTime = DateTime.now();
+
+  // Réinitialiser le timer à chaque interaction de l'utilisateur
+  void _resetInactivityTimer() {
+    _lastActivityTime = DateTime.now();
+    _inactivityTimer?.cancel(); // Annule le timer existant
+    _startInactivityTimer(); // Redémarre le timer à chaque interaction
+  }
+
+  void _startInactivityTimer() {
+    _inactivityTimer = Timer(Duration(minutes: 3), _checkInactivity);
+  }
+
+  void _checkInactivity() {
+    if (DateTime.now().difference(_lastActivityTime) >= Duration(minutes: 3)) {
+      _redirectToLogin();
+    } else {
+      _startInactivityTimer(); // Redémarre le timer si l'utilisateur est encore actif
+    }
+  }
+
+  void _redirectToLogin() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isLoggedIn', false);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => LoginScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Le Saviez-vous ?'),
-        backgroundColor: colorScheme.primary,
-      ),
-      body: Container(
-        color: Colors.lightBlue[50], // Couleur de fond
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Section "Le saviez-vous ?"
-              Padding(
-                padding: const EdgeInsets.only(left: 15, right: 15, top: 10),
-                child: Image.asset("assets/s.png", height: 120,)
-              ),
-              ListView.builder(
-                itemCount: facts.length,
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
-                  return Card(
-                    margin: EdgeInsets.all(8.0),
-                    color: Colors.white,
-                    elevation: 4, // Ombre pour les cartes
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10), // Coins arrondis
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text(
-                        facts[index],
-                        style: TextStyle(fontSize: 18, color: Colors.black87),
+    return GestureDetector(
+      onTap: () {
+        // Réinitialisez le timer d'inactivité à chaque interaction
+        setState(() {
+          _resetInactivityTimer();
+          print("timer annuler quiz");
+        });
+        InactivityHandler().userInteraction(context);
+      },
+      onPanUpdate: (details) {
+        InactivityHandler().userInteraction(context);
+        setState(() {
+          _resetInactivityTimer();
+          print("timer annuler quiz scrol");
+        });
+        
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Le Saviez-vous ?'),
+          backgroundColor: colorScheme.primary,
+        ),
+        body: Container(
+          color: Colors.lightBlue[50], // Couleur de fond
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                // Section "Le saviez-vous ?"
+                Padding(
+                    padding:
+                        const EdgeInsets.only(left: 15, right: 15, top: 10),
+                    child: Image.asset(
+                      "assets/s.png",
+                      height: 120,
+                    )),
+                ListView.builder(
+                  itemCount: facts.length,
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () {
+                         InactivityHandler().userInteraction(context);
+                                setState(() {
+                                  _resetInactivityTimer();
+                                  print("timer annuler quiz quest");
+                                });
+                      },
+                      child: Card(
+                        margin: EdgeInsets.all(8.0),
+                        color: Colors.white,
+                        elevation: 4, // Ombre pour les cartes
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(10), // Coins arrondis
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(
+                            facts[index],
+                            style: TextStyle(fontSize: 18, color: Colors.black87),
+                          ),
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

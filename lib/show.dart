@@ -52,7 +52,7 @@ class HomeScreen extends StatelessWidget {
                 SizedBox(height: 20),
                 ElevatedButton(
                   onPressed: () {
-                    ShowCaseWidget.of(context)?.startShowCase([_firstButtonKey, _secondButtonKey]);
+                    ShowCaseWidget.of(context).startShowCase([_firstButtonKey, _secondButtonKey]);
                   },
                   child: Text("Démarrer le tutoriel"),
                 ),

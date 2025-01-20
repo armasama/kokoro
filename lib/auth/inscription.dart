@@ -1,4 +1,4 @@
-// ignore_for_file: prefer_const_constructors
+// ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
 
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
@@ -25,11 +25,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? selectedQuestion;
   bool agreeToPolicy = false;
   String errorText = '';
+  String errorTextn = '';
+   String errorTextp = '';
+    String errorTextmp = '';
+     String errorTextcp = '';
+      String errorTexti = '';
+      String errorTextq = '';
+      String errorTextirq = '';
+      String errorTextf = '';
+       String errorTextmi = '';
+        String errorTextpc = '';
   String passwordStrength = '';
   bool isPasswordVisible = false;
   bool isConfirmPasswordVisible = false;
 
-  // Liste des questions de sécurité
   List<String> questions = [
     'Quel est votre animal préféré ?',
     'Quelle est votre couleur préférée ?',
@@ -38,7 +47,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
     'Quel est le nom de votre premier amour ?',
   ];
 
-  // Fonction pour évaluer la force du mot de passe
+
+  Widget labelWithAsterisk(String labelText) {
+  return RichText(
+    text: TextSpan(
+      text: labelText,
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 16,
+      ),
+      children: [
+        TextSpan(
+          text: ' *',
+          style: TextStyle(
+            color: Colors.red,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+
   String evaluatePasswordStrength(String password) {
     if (password.length < 8) {
       return 'Faible';
@@ -64,7 +95,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  // Vérifie si le mot de passe est fort
   bool isPasswordStrong(String password) {
     return evaluatePasswordStrength(password) == 'Fort';
   }
@@ -79,112 +109,129 @@ class _RegisterScreenState extends State<RegisterScreen> {
     await prefs.setString('securityAnswer', answerController.text);
   }
 
-  // void register() async {
-  //   if (!isPasswordStrong(passwordController.text)) {
-  //     setState(() {
-  //       errorText = "Le mot de passe doit être fort.";
-  //     });
-  //     return; // Ne pas continuer si le mot de passe n'est pas fort
-  //   }
-
-  //   if (passwordController.text != confirmPasswordController.text) {
-  //     setState(() {
-  //       errorText = "Les mots de passe ne sont pas identiques.";
-  //     });
-  //   } else if (firstNameController.text == "" ||
-  //       lastNameController.text == "") {
-  //     setState(() {
-  //       errorText = "Entrez votre nom et votre prénom";
-  //     });
-  //   } else if (passwordController.text == "" ||
-  //       confirmPasswordController.text == "") {
-  //     setState(() {
-  //       errorText = "Entrez le mot de passe";
-  //     });
-  //   } else if (hintController.text.isEmpty) {
-  //     setState(() {
-  //       errorText = "Veuillez entrer l'indice.";
-  //     });
-  //   } else if (selectedQuestion == null) {
-  //     setState(() {
-  //       errorText = "Veuillez sélectionner une question de sécurité.";
-  //     });
-  //   } else if (answerController.text.isEmpty) {
-  //     setState(() {
-  //       errorText = "Veuillez répondre à la question de sécurité.";
-  //     });
-  //   } else if (!agreeToPolicy) {
-  //     setState(() {
-  //       errorText = "Vous devez accepter la politique de confidentialité.";
-  //     });
-  //   } else {
-  //     setState(() {
-  //       errorText = '';
-  //     });
-  //     // Enregistrer l'utilisateur dans SharedPreferences
-  //     await saveUserData();
-
-  //     // Marquer que l'utilisateur est connecté
-  //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //     await prefs.setBool('isLoggedIn', true);
-
-  //     // Naviguer vers la page de connexion (LoginScreen)
-  //     Navigator.of(context).pushReplacement(
-  //       MaterialPageRoute(builder: (context) => LoginScreen()),
-  //     );
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Inscription réussie !')),
-  //     );
-  //   }
-  // }
-
   void register() async {
-    // Vérification des champs requis
-    if (firstNameController.text.isEmpty ||
-        lastNameController.text.isEmpty ||
-        passwordController.text.isEmpty ||
-        confirmPasswordController.text.isEmpty ||
-        hintController.text.isEmpty ||
-        selectedQuestion == null ||
-        answerController.text.isEmpty ||
-        !agreeToPolicy) {
-      setState(() {
-        errorText = "Veuillez remplir tous les champs obligatoires.";
-      });
-      return;
-    }
 
-    // Vérification de la force du mot de passe
-    if (!isPasswordStrong(passwordController.text)) {
-      setState(() {
-        errorText = "Le mot de passe doit être fort.";
-      });
-      return; // Ne pas continuer si le mot de passe n'est pas fort
-    }
-
-    // Vérification de la correspondance des mots de passe
-    if (passwordController.text != confirmPasswordController.text) {
-      setState(() {
-        errorText = "Les mots de passe ne sont pas identiques.";
-      });
-      return;
-    }
-
-    // Enregistrer l'utilisateur dans SharedPreferences
-    await saveUserData();
-
-    // Marquer que l'utilisateur est connecté
+    resetErrorMessages() ;
+  // Vérification des champs requis
+  if (firstNameController.text.isEmpty) {
+    setState(() {
+      errorTextn = "Champ vide.";
+    });
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isLoggedIn', true);
-
-    // Naviguer vers la page de connexion (LoginScreen)
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => LoginScreen()),
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Inscription réussie !'), backgroundColor: AppColors.Ter,),
-    );
+  await prefs.setBool('isRegistered', false);
+    return;
   }
+  if (lastNameController.text.isEmpty) {
+    setState(() {
+      errorTextp = "Champ vide.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+  if (passwordController.text.isEmpty) {
+    setState(() {
+      errorTextmp = "Champ vide.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+  if (confirmPasswordController.text.isEmpty) {
+    setState(() {
+      errorTextcp = "Champ vide.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+    // Vérification de la correspondance des mots de passe
+  if (passwordController.text != confirmPasswordController.text) {
+    setState(() {
+      errorTextmi = "Les mots de passe ne sont pas identiques.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+  if (hintController.text.isEmpty) {
+    setState(() {
+      errorTexti = "Champ vide.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+  if (selectedQuestion == null) {
+    setState(() {
+      errorTextq = "Sélectionner une question.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+  if (answerController.text.isEmpty) {
+    setState(() {
+      errorTextirq = "Champ vide.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+   if (agreeToPolicy == false) {
+    setState(() {
+      errorTextpc = "Acceptez la politique de confidentialité";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+  
+
+  // Vérification de la force du mot de passe
+  if (!isPasswordStrong(passwordController.text)) {
+    setState(() {
+      errorTextf = "Le mot de passe doit être fort.";
+    });
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', false);
+    return;
+  }
+
+
+
+  // Si toutes les vérifications passent, procéder à l'enregistrement
+  await saveUserData();
+
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('isRegistered', true); // Marque que l'utilisateur est inscrit
+
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(builder: (context) => LoginScreen()),
+  );
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Center(child: Text('Inscription réussie !')),
+      backgroundColor: AppColors.Ter,
+    ),
+  );
+}
+// Fonction pour réinitialiser les messages d'erreur
+void resetErrorMessages() {
+  setState(() {
+    errorTextn = "";
+    errorTextp ="";
+    errorTextmp = "";
+    errorTextcp = "";
+    errorTexti = "";
+    errorTextq = "";
+    errorTextirq = "";
+    errorTextf = "";
+    errorText = "";
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +246,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 IconButton(
                   icon: Icon(Icons.arrow_back, color: colorScheme.primary),
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.pop(context); // Retour à la page précédente
+                  },
                 ),
                 Center(
                   child: Column(
@@ -224,11 +273,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ],
                   ),
                 ),
+                labelWithAsterisk('Nom'),
                 TextField(
                   controller: firstNameController,
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.person, color: colorScheme.primary),
-                    hintText: 'Nom',
+                   // hintText: 'Nom',
                     filled: true,
                     fillColor: Colors.green[50],
                     border: OutlineInputBorder(
@@ -237,12 +287,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                SizedBox(height: 3),
+                if (errorTextn.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTextn,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
                 SizedBox(height: 20),
+                labelWithAsterisk('Prénom'),
                 TextField(
                   controller: lastNameController,
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.person, color: colorScheme.primary),
-                    hintText: 'Prénom',
+                   // hintText: 'Prénom',
                     filled: true,
                     fillColor: Colors.green[50],
                     border: OutlineInputBorder(
@@ -251,7 +312,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                 SizedBox(height: 3),
+                if (errorTextp.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTextp,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
                 SizedBox(height: 20),
+                labelWithAsterisk('Mot de passe'),
                 TextField(
                   controller: passwordController,
                   obscureText: !isPasswordVisible,
@@ -262,7 +334,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.lock, color: colorScheme.primary),
-                    hintText: 'Mot de passe',
+                   // hintText: 'Mot de passe',
                     filled: true,
                     fillColor: Colors.green[50],
                     border: OutlineInputBorder(
@@ -284,13 +356,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                 SizedBox(height: 3),
+                 if (errorTextmp.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTextmp,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
                 SizedBox(height: 20),
+                labelWithAsterisk('Confirmer mot de passe'),
                 TextField(
                   controller: confirmPasswordController,
                   obscureText: !isConfirmPasswordVisible,
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.lock, color: colorScheme.primary),
-                    hintText: 'Confirmer mot de passe',
+                   // hintText: 'Confirmer mot de passe',
                     filled: true,
                     fillColor: Colors.green[50],
                     border: OutlineInputBorder(
@@ -312,6 +395,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                 SizedBox(height: 3),
+                if (errorTextcp.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTextcp,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
+                     if (passwordController.text != confirmPasswordController.text)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTextmi,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
                 SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -393,8 +495,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Row(
                           children: [
                             Icon(Icons.check,
-                                color: passwordController.text
-                                        .contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))
+                                color: passwordController.text.contains(
+                                        RegExp(r'[!@#$%^&*(),.?":{}|<>]'))
                                     ? Colors.green
                                     : Colors.red),
                             SizedBox(width: 5),
@@ -407,11 +509,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ],
                 ),
                 SizedBox(height: 20),
+                labelWithAsterisk('Indice mot de passe'),
                 TextField(
                   controller: hintController,
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.help, color: colorScheme.primary),
-                    hintText: 'Indice mot de passe',
+                   // hintText: 'Indice mot de passe',
                     filled: true,
                     fillColor: Colors.green[50],
                     border: OutlineInputBorder(
@@ -420,7 +523,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                 SizedBox(height: 3),
+                if (errorTexti.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTexti,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
                 SizedBox(height: 20),
+                labelWithAsterisk('Question de sécurité'),
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.green[50],
@@ -431,10 +545,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: DropdownButton<String>(
-                      hint: Text(
-                        'Question de sécurité',
-                        style: TextStyle(color: Colors.black),
-                      ),
+                      // hint: Text(
+                      //   'Question de sécurité',
+                      //   style: TextStyle(color: Colors.black),
+                      // ),
                       value: selectedQuestion,
                       onChanged: (String? newValue) {
                         setState(() {
@@ -458,13 +572,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                 SizedBox(height: 3),
+                if (errorTextq.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTextq,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
                 SizedBox(height: 20),
+                labelWithAsterisk('Réponse à la question'),
                 TextField(
                   controller: answerController,
                   decoration: InputDecoration(
                     prefixIcon:
                         Icon(Icons.question_answer, color: colorScheme.primary),
-                    hintText: 'Réponse à la question',
+                  //  hintText: 'Réponse à la question',
                     filled: true,
                     fillColor: Colors.green[50],
                     border: OutlineInputBorder(
@@ -473,6 +598,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                 SizedBox(height: 3),
+                if (errorTextirq.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      errorTextirq,
+                      style: TextStyle(color: AppColors.Ter),
+                    ),
+                  ),
                 SizedBox(height: 20),
                 Row(
                   children: [
@@ -514,13 +649,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ],
                 ),
                 SizedBox(height: 10),
-                if (errorText.isNotEmpty)
+                if (agreeToPolicy == false)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
                     child: Text(
                       textAlign: TextAlign.center,
-                      errorText,
-                      style: TextStyle(color: AppColors.Secon),
+                      errorTextpc,
+                      style: TextStyle(color: AppColors.Ter),
                     ),
                   ),
                 SizedBox(

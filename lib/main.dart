@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/config/appColors.dart';
+import 'package:generateur_mdp/model/inactive.dart';
 import 'package:generateur_mdp/splashScreen.dart';
 import 'package:showcaseview/showcaseview.dart';
 
@@ -10,20 +11,27 @@ void main() {
   ));
 }
 
+final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Générateur de mot de passe ',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.Primary),
-        useMaterial3: false,
+    return GestureDetector(
+      onTap: () => InactivityHandler().userInteraction(context),
+      onPanDown: (_) => InactivityHandler().userInteraction(context),
+      child: MaterialApp(
+        title: 'Générateur de mot de passe ',
+          navigatorObservers: [routeObserver], 
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.Primary),
+          useMaterial3: false,
+        ),
+        home: SplashScreen(),
       ),
-      home: SplashScreen(),
     );
   }
 }

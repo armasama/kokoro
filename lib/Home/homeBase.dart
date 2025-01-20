@@ -1,5 +1,6 @@
 // ignore_for_file: prefer_const_constructors, unused_element, sized_box_for_whitespace
 
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/Home/quotesCarousel.dart';
 import 'package:generateur_mdp/Home/tips.dart';
@@ -22,18 +23,20 @@ final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
 class _HomePage1State extends State<HomePage1> {
   late BannerAd _bannerAd;
 
-  bool _isBannerAdReady = false;
-
   InterstitialAd? _interstitialAd;
-
   bool _isInterstitialAdReady = false;
+
+  bool _isAdLoaded = false;
+
+  int _visitCount = 0; // Compteur de visites
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    //  _loadInterstitialAd();
+    _loadInterstitialAd();
     loadUser();
+    _loadBannerAd();
+    _loadVisitCount(); // Charger le compteur de visites
   }
 
   String? nom, prenom;
@@ -46,16 +49,38 @@ class _HomePage1State extends State<HomePage1> {
     });
   }
 
+  Future<void> _loadVisitCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _visitCount =
+          prefs.getInt('visitCount') ?? 0; // Récupérer le compteur de visites
+      print("${_visitCount} le nombre de visite ");
+    });
+  }
+
+  Future<void> _incrementVisitCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _visitCount++;
+    await prefs.setInt(
+        'visitCount', _visitCount); // Enregistrer le compteur de visites
+    if (_visitCount >= 2) {
+      _showInterstitialAd(); // Afficher la publicité après 2 visites
+      _visitCount = 0; // Réinitialiser le compteur après affichage
+      await prefs.setInt(
+          'visitCount', _visitCount); // Réinitialiser dans les préférences
+    }
+  }
+
   void _loadInterstitialAd() {
     InterstitialAd.load(
-      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-      //  adUnitId: 'ca-app-pub-2953223334752152/1287081458', // Remplacez par votre ID interstitiel
+      // adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+      adUnitId:
+          'ca-app-pub-2953223334752152/1287081458', // Remplacez par votre ID interstitiel
       request: AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
           _interstitialAd = ad;
           _isInterstitialAdReady = true;
-          _showInterstitialAd(); // Afficher la pub dès qu'elle est prête
         },
         onAdFailedToLoad: (LoadAdError error) {
           print(
@@ -66,45 +91,41 @@ class _HomePage1State extends State<HomePage1> {
     );
   }
 
-  // Fonction pour afficher l'interstitiel/ Mode reel
-  /*  void _showInterstitialAd() {
+  // Fonction pour afficher l'interstitiel
+  void _showInterstitialAd() {
     if (_isInterstitialAdReady) {
       _interstitialAd?.show();
     } else {
       print('L\'annonce interstitielle n\'est pas encore prête');
     }
-  }   */
-
-  //mode test
-  void _showInterstitialAd() {
-    if (_isInterstitialAdReady && _interstitialAd != null) {
-      _interstitialAd?.show();
-      _interstitialAd = null; // Réinitialiser après affichage
-      _isInterstitialAdReady = false; // Recharger l'annonce après affichage
-    }
   }
 
-  /*   // Fonction pour charger la bannière publicitaire
   void _loadBannerAd() {
     _bannerAd = BannerAd(
-      adUnitId: 'ca-app-pub-YOUR-BANNER-AD-UNIT-ID', // Remplacez par votre ID de bannière
-      request: AdRequest(),
+      adUnitId:
+          'ca-app-pub-2953223334752152/2278230890', // Remplacez par votre ID d'unité publicitaire
       size: AdSize.banner,
+      request: AdRequest(),
       listener: BannerAdListener(
-        onAdLoaded: (Ad ad) {
+        onAdLoaded: (_) {
           setState(() {
-            _isBannerAdReady = true;
+            _isAdLoaded = true;
           });
         },
-        onAdFailedToLoad: (Ad ad, LoadAdError error) {
-          print('Failed to load a banner ad: ${error.message}');
-          _isBannerAdReady = false;
+        onAdFailedToLoad: (ad, error) {
           ad.dispose();
+          print('Erreur de chargement de la bannière : $error');
         },
       ),
     );
     _bannerAd.load();
-  } */
+  }
+
+  @override
+  void dispose() {
+    _bannerAd.dispose();
+    super.dispose();
+  }
 
   // New reusable card widget
   Widget buildCard({
@@ -113,6 +134,7 @@ class _HomePage1State extends State<HomePage1> {
     required Color color,
     required Color colorI,
     required VoidCallback onTap,
+    required String semanticLabel,
   }) {
     return Card(
       elevation: 8,
@@ -126,13 +148,18 @@ class _HomePage1State extends State<HomePage1> {
               title: Column(
                 children: [
                   SizedBox(height: 5),
-                  Icon(icon, color: colorI),
+                  Icon(icon, color: colorI, semanticLabel: semanticLabel),
                   SizedBox(height: 20),
-                  Text(title, textAlign: TextAlign.center),
+                  Text(title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.black)),
                   SizedBox(height: 5),
                 ],
               ),
-              onTap: onTap,
+              onTap: () {
+                _incrementVisitCount(); // Incrémenter le compteur lors de l'interaction
+                onTap();
+              },
             ),
           ],
         ),
@@ -152,7 +179,6 @@ class _HomePage1State extends State<HomePage1> {
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
-          //crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -160,44 +186,42 @@ class _HomePage1State extends State<HomePage1> {
                 Text("Session active:",
                     style: TextStyle(
                         color: AppColors.Secon,
-                        fontSize:18,
+                        fontSize: 18,
                         decoration: TextDecoration.underline)),
-                         Text(" $nom $prenom",
+                Text(" $nom $prenom",
                     style: TextStyle(
-                        color: AppColors.Secon,
-                         fontSize:18,
-                       )),
+                      color: AppColors.Secon,
+                      fontSize: 18,
+                    )),
               ],
             ),
+            SizedBox(height: 10),
+            if (_isAdLoaded)
+              SizedBox(
+                height: _bannerAd.size.height.toDouble(),
+                width: _bannerAd.size.width.toDouble(),
+                child: AdWidget(ad: _bannerAd),
+              ),
             SizedBox(height: 20),
             Container(
-              height: 20, // Définissez une hauteur explicite pour le conteneur
-              //              decoration: BoxDecoration(
-              //   color: Colors.black, // Couleur de fond de la bande déroulante
-              //   borderRadius: BorderRadius.circular(10), // Bordures arrondies si nécessaire
-              // ),
+              height: 20,
               child: Marquee(
                 text:
                     'Statistiques sur la cybersécurité: 80% des utilisateurs ont des mots de passe faibles. 40% ne changent jamais leur mot de passe.',
                 style: TextStyle(fontSize: 16, color: Colors.white),
-                scrollAxis: Axis
-                    .horizontal, // Assurez-vous que le texte défile horizontalement
-                crossAxisAlignment:
-                    CrossAxisAlignment.center, // Centre le texte verticalement
-                blankSpace: 20.0, // Espace entre les répétitions
-                velocity: 50.0, // Vitesse du défilement
-                pauseAfterRound: Duration(seconds: 0), // Pause entre les cycles
-                startPadding: 10.0, // Début du texte
-                accelerationDuration:
-                    Duration(seconds: 1), // Durée d'accélération
+                scrollAxis: Axis.horizontal,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                blankSpace: 20.0,
+                velocity: 50.0,
+                pauseAfterRound: Duration(seconds: 0),
+                startPadding: 10.0,
+                accelerationDuration: Duration(seconds: 1),
                 accelerationCurve: Curves.linear,
-                decelerationDuration:
-                    Duration(milliseconds: 500), // Durée de décélération
+                decelerationDuration: Duration(milliseconds: 500),
                 decelerationCurve: Curves.easeOut,
               ),
             ),
             SizedBox(height: 5),
-
             SecurityTipCard(),
             QuotesCarousel(),
             SizedBox(height: 10),
@@ -215,6 +239,7 @@ class _HomePage1State extends State<HomePage1> {
                         MaterialPageRoute(builder: (_) => HomeGenerator()));
                   },
                   colorI: Colors.green,
+                  semanticLabel: 'Générateur de mots de passe sécurisé',
                 ),
                 buildCard(
                   icon: Icons.security,
@@ -225,6 +250,7 @@ class _HomePage1State extends State<HomePage1> {
                         builder: (_) => PasswordStrengthCalculator()));
                   },
                   colorI: Colors.blueAccent,
+                  semanticLabel: 'Calculer la force du mot de passe',
                 ),
               ],
             ),
@@ -240,6 +266,7 @@ class _HomePage1State extends State<HomePage1> {
                         .push(MaterialPageRoute(builder: (_) => QuizPage()));
                   },
                   colorI: Colors.orange,
+                  semanticLabel: 'Quiz sur la sécurité',
                 ),
                 buildCard(
                   icon: Icons.lightbulb,
@@ -250,10 +277,10 @@ class _HomePage1State extends State<HomePage1> {
                         .push(MaterialPageRoute(builder: (_) => Savoir()));
                   },
                   colorI: Colors.yellow,
+                  semanticLabel: 'Faits intéressants sur la sécurité',
                 ),
               ],
             ),
-
             SizedBox(height: 20),
           ],
         ),

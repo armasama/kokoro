@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:generateur_mdp/main.dart';
+import 'package:generateur_mdp/model/inactive.dart';
 
 class PrivacyPolicyPage extends StatefulWidget {
   final VoidCallback? onReturn; 
@@ -10,7 +12,21 @@ class PrivacyPolicyPage extends StatefulWidget {
   _PrivacyPolicyPageState createState() => _PrivacyPolicyPageState();
 }
 
-class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
+class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> with RouteAware {
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+    InactivityHandler().startTimer(context);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    InactivityHandler().stopTimer();
+    super.dispose();
+  }
   String _htmlContent = '';
 
   @override

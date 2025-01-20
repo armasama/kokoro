@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/Home/HomePage.dart';
+import 'package:generateur_mdp/auth/inscription.dart';
 import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/intro.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:spring/spring.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -14,8 +14,6 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
-
-  final LocalAuthentication auth = LocalAuthentication(); // Authentification biométrique
 
   @override
   void initState() {
@@ -32,53 +30,35 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     _checkUserStatus();
   }
 
-  Future<void> _checkUserStatus() async {
+ Future<void> _checkUserStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    bool hasSeenIntro = prefs.getBool('hasSeenIntro') ?? false;
-    bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    bool isBiometricEnabled = prefs.getBool('isBiometricEnabled') ?? false; // Vérifier si la biométrie est activée
+    bool isFirstTime = prefs.getBool('isFirstTime') ?? true;
+    bool isRegistered = prefs.getBool('isRegistered') ?? false;
 
-    // Naviguer vers la page appropriée après 7 secondes
-    await Future.delayed(Duration(seconds: 7));
+    await Future.delayed(Duration(seconds: 5)); // Temps d'attente du splash
 
-    if (!hasSeenIntro) {
-      // Si l'utilisateur n'a pas vu l'intro, rediriger vers l'écran d'introduction
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => IntroView()),
+    if (isFirstTime) {
+      // Si c'est la première fois, montre l'intro puis l'inscription
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => IntroView ()),
       );
-    } else if (!isLoggedIn) {
-      // Si l'utilisateur n'est pas connecté, rediriger vers la page de connexion
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => LoginScreen()),
+    }
+    else if (!isRegistered) {
+      // Si l'utilisateur s'est mal connecte  on redirige vers le Login
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => RegisterScreen()),
       );
     } else {
-      // Si l'utilisateur est connecté et la biométrie est activée
-      if (isBiometricEnabled) {
-        // Demander l'authentification biométrique avant de naviguer vers la HomePage
-        bool authenticated = await auth.authenticate(
-          localizedReason: 'Veuillez vous authentifier pour accéder à vos mots de passe',
-          options: const AuthenticationOptions(biometricOnly: true),
-        );
-
-        if (authenticated) {
-          // Si l'utilisateur est authentifié biométriquement, aller à la HomePage
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => HomePage()),
-          );
-        } else {
-          // Si l'authentification biométrique échoue, aller à la page de login
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => LoginScreen()),
-          );
-        }
-      } else {
-        // Si la biométrie n'est pas activée, rediriger vers la HomePage directement
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => HomePage()),
-        );
-      }
+      // Si l'utilisateur a déjà un compte, on redirige vers le Login
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => LoginScreen()),
+      );
     }
   }
+
 
   @override
   void dispose() {
