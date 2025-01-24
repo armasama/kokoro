@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_const_constructors, unused_element, sized_box_for_whitespace
 
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/Home/quotesCarousel.dart';
 import 'package:generateur_mdp/Home/tips.dart';
@@ -100,11 +101,19 @@ class _HomePage1State extends State<HomePage1> {
     }
   }
 
-  void _loadBannerAd() {
+  final adUnitId = Platform.isAndroid
+    ? 'ca-app-pub-2953223334752152/2278230890'
+    : 'ca-app-pub-3940256099942544/2435281174';
+
+void _loadBannerAd() async {
+  final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+      MediaQuery.sizeOf(context).width.truncate());
+
+  // Assurez-vous que 'size' n'est pas null
+  if (size != null) {
     _bannerAd = BannerAd(
-      adUnitId:
-          'ca-app-pub-2953223334752152/2278230890', // Remplacez par votre ID d'unité publicitaire
-      size: AdSize.banner,
+      adUnitId: adUnitId, // Assurez-vous que adUnitId est défini
+      size: size,
       request: AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
@@ -118,8 +127,13 @@ class _HomePage1State extends State<HomePage1> {
         },
       ),
     );
+
     _bannerAd.load();
+  } else {
+    print('Erreur : la taille de l\'annonce est nulle.');
   }
+}
+
 
   @override
   void dispose() {

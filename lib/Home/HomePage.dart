@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'dart:io';
-import 'package:android_intent_plus/android_intent.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:convex_bottom_bar/convex_bottom_bar.dart';
@@ -14,10 +13,9 @@ import 'package:generateur_mdp/Home/homeBase.dart';
 import 'package:generateur_mdp/Home/liste_mdp.dart';
 import 'package:generateur_mdp/config/appColors.dart';
 import 'package:in_app_update/in_app_update.dart';
-import 'package:open_settings_plus/open_settings_plus.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
+
 
 final GlobalKey<ShowCaseWidgetState> _showCaseKey =
     GlobalKey<ShowCaseWidgetState>();
@@ -61,7 +59,7 @@ final List<Widget> _pages = [
 
 final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final GlobalKey _homeTabKey = GlobalKey();
   final GlobalKey _rapideTabKey = GlobalKey();
   final GlobalKey _listeTabKey = GlobalKey();
@@ -75,6 +73,14 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+
+ WidgetsBinding.instance.addObserver(this); // Ajout de l'observateur
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkInternetAndPrompt();
+    });
+    _checkInternetConnection();
+
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkInternetAndPrompt();
     });
@@ -141,7 +147,8 @@ class _HomePageState extends State<HomePage> {
             child: const Text("Activer"),
             onPressed: () async{
               Navigator.of(context).pop();
-              AppSettings.openAppSettings();
+             // AppSettings.openAppSettings();
+              AppSettings.openAppSettings(type: AppSettingsType.wifi);
     //  _openWiFiSettings();
             },
           ),
@@ -150,7 +157,23 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+ @override
+  void dispose() {
+    print("timer annuler");
+      WidgetsBinding.instance.removeObserver(this); // Suppression de l'observateur
+    _inactivityTimer
+        ?.cancel(); // Annule le timer lors de la fermeture de la page
+        print("timer annuler2");
+    super.dispose();
+  }
 
+ @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Lorsque l'application revient au premier plan
+      _checkInternetAndPrompt(); // Relance la vérification
+    }
+  }
 
   // Méthode pour vérifier les mises à jour
   Future<void> _checkForUpdates() async {
@@ -313,12 +336,5 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  @override
-  void dispose() {
-    print("timer annuler");
-    _inactivityTimer
-        ?.cancel(); // Annule le timer lors de la fermeture de la page
-        print("timer annuler2");
-    super.dispose();
-  }
+ 
 }
