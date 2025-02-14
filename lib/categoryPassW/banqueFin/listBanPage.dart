@@ -18,8 +18,7 @@ class ListBanPage extends StatefulWidget {
 }
 
 class _ListBanPageState extends State<ListBanPage> with RouteAware {
-
-@override
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     routeObserver.subscribe(this, ModalRoute.of(context)!);
@@ -65,8 +64,6 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
     );
   }
 
-
-
   List<String> AccountsB = [];
 
   InterstitialAd? _interstitialAd;
@@ -83,8 +80,8 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
 
   void _loadInterstitialAd() {
     InterstitialAd.load(
-      // adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-      adUnitId: 'ca-app-pub-2953223334752152/1287081458', // pour le reel
+      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+      //  adUnitId: 'ca-app-pub-2953223334752152/1287081458', // pour le reel
       request: AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
@@ -177,7 +174,7 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Liste des réseaux'),
+          title: Text('Comptes bancaires'),
         ),
         body: AccountsB.isEmpty
             ? Center(child: Text('Aucun compte enregistré'))
@@ -191,23 +188,23 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
                   final username = accountData[1];
                   final password = accountData[2];
                   final date = accountData.length > 3 ? accountData[3] : '';
-      
+
                   return GestureDetector(
-                     onTap: () {
-        // Réinitialisez le timer d'inactivité à chaque interaction
-        setState(() {
-          _resetInactivityTimer();
-          print("timer annuler quiz");
-        });
-        InactivityHandler().userInteraction(context);
-      },
-      onPanUpdate: (details) {
-        InactivityHandler().userInteraction(context);
-        setState(() {
-          _resetInactivityTimer();
-          print("timer annuler quiz scrol");
-        });
-      },
+                    onTap: () {
+                      // Réinitialisez le timer d'inactivité à chaque interaction
+                      setState(() {
+                        _resetInactivityTimer();
+                        print("timer annuler quiz");
+                      });
+                      InactivityHandler().userInteraction(context);
+                    },
+                    onPanUpdate: (details) {
+                      InactivityHandler().userInteraction(context);
+                      setState(() {
+                        _resetInactivityTimer();
+                        print("timer annuler quiz scrol");
+                      });
+                    },
                     child: Card(
                       margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                       child: ListTile(
@@ -226,10 +223,18 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
                                 context: context,
                                 builder: (context) => AlertDialog(
                                   title: Text('Mot de passe'),
-                                  content: Row(
-                                    children: [
-                                      Text(password),
-                                      IconButton(
+                                  content: SingleChildScrollView(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          // Utilisez Expanded ici
+                                          child: Text(
+                                            password,
+                                            overflow: TextOverflow
+                                                .ellipsis, // Pour couper le texte si nécessaire
+                                          ),
+                                        ),
+                                        IconButton(
                                           onPressed: () {
                                             if (password.isNotEmpty) {
                                               _copyToClipboard(password);
@@ -238,8 +243,10 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
                                           icon: Icon(
                                             Icons.copy,
                                             color: colorScheme.primary,
-                                          )),
-                                    ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                   actions: [
                                     TextButton(

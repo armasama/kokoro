@@ -77,14 +77,15 @@ class _ListResPageState extends State<ListResPage> with RouteAware {
 
   void _loadInterstitialAd() {
     InterstitialAd.load(
-      // adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-      adUnitId: 'ca-app-pub-2953223334752152/1287081458', // pour le reel
+       adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+     // adUnitId: 'ca-app-pub-2953223334752152/1287081458', // pour le reel
       request: AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
           _interstitialAd = ad;
           _isInterstitialAdReady = true;
           _showInterstitialAd(); // Afficher la pub dès qu'elle est prête
+          print('dada');
         },
         onAdFailedToLoad: (LoadAdError error) {
           print(
@@ -171,7 +172,7 @@ class _ListResPageState extends State<ListResPage> with RouteAware {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Liste des réseaux'),
+          title: Text('Comptes sociaux'),
         ),
         body: AccountsR.isEmpty
             ? Center(child: Text('Aucun compte enregistré'))
@@ -219,29 +220,40 @@ class _ListResPageState extends State<ListResPage> with RouteAware {
                               showDialog(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: Text('Mot de passe'),
-                                  content: Row(
-                                    children: [
-                                      Text(password),
-                                      IconButton(
-                                          onPressed: () {
-                                            if (password.isNotEmpty) {
-                                              _copyToClipboard(password);
-                                            }
-                                          },
-                                          icon: Icon(
-                                            Icons.copy,
-                                            color: colorScheme.primary,
-                                          )),
-                                    ],
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: Text('Fermer'),
-                                    ),
-                                  ],
-                                ),
+                                        title: Text('Mot de passe'),
+                                        content: SingleChildScrollView(
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                // Utilisez Expanded ici
+                                                child: Text(
+                                                  password,
+                                                  overflow: TextOverflow
+                                                      .ellipsis, // Pour couper le texte si nécessaire
+                                                ),
+                                              ),
+                                              IconButton(
+                                                onPressed: () {
+                                                  if (password.isNotEmpty) {
+                                                    _copyToClipboard(password);
+                                                  }
+                                                },
+                                                icon: Icon(
+                                                  Icons.copy,
+                                                  color: colorScheme.primary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context),
+                                            child: Text('Fermer'),
+                                          ),
+                                        ],
+                                      )
                               );
                             } else if (value == 'Supprimer') {
                               _deleteEmailAccount(index);

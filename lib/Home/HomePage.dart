@@ -21,9 +21,7 @@ final GlobalKey<ShowCaseWidgetState> _showCaseKey =
     GlobalKey<ShowCaseWidgetState>();
 
 void main() {
-  runApp(ShowCaseWidget(
-    builder: (context) => MyApp(),
-  ));
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -268,52 +266,30 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           items: [
             TabItem(
               title: 'Home',
-              icon: Showcase(
-                key: _homeTabKey,
-                title: 'Accueil',
-                description: 'Naviguez vers toutes les fonctionnalités ici',
-                child: Icon(
-                  Icons.home,
-                  color: AppColors.White,
-                ),
+              icon: Icon(
+                Icons.home,
+                color: AppColors.White,
               ),
             ),
             TabItem(
               title: 'Rapide',
-              icon: Showcase(
-                key: _rapideTabKey,
-                title: 'Générateur rapide',
-                description:
-                    'Génèrez des mots de passe sécurisés pour usage rapide ici.',
-                child: Icon(
-                  Icons.key,
-                  color: AppColors.White,
-                ),
+              icon: Icon(
+                Icons.key,
+                color: AppColors.White,
               ),
             ),
             TabItem(
               title: 'Liste',
-              icon: Showcase(
-                key: _listeTabKey,
-                title: 'Liste',
-                description:
-                    'Accède à la liste de mots de passe rapide sauvegardés.',
-                child: Icon(
-                  Icons.list,
-                  color: AppColors.White,
-                ),
+              icon: Icon(
+                Icons.list,
+                color: AppColors.White,
               ),
             ),
             TabItem(
               title: 'À propos',
-              icon: Showcase(
-                key: _aboutTabKey,
-                title: 'À propos',
-                description: 'Obtiens plus d\'informations sur l\'application.',
-                child: Icon(
-                  Icons.info,
-                  color: AppColors.White,
-                ),
+              icon: Icon(
+                Icons.info,
+                color: AppColors.White,
               ),
             ),
           ],

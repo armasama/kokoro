@@ -1,5 +1,6 @@
 //ma version erreur google
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
@@ -8,6 +9,7 @@ import 'package:generateur_mdp/main.dart';
 import 'package:generateur_mdp/model/inactive.dart';
 import 'package:generateur_mdp/model/quizModel.dart';
 import 'package:generateur_mdp/questions.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class QuizPage extends StatefulWidget {
@@ -72,10 +74,15 @@ class _QuizPageState extends State<QuizPage> with RouteAware {
   int? selectedOption;
   List<QuestionQuiz> shuffledQuestions = [];
 
+
+  late BannerAd _bannerAd;
+  bool _isAdLoaded = false;
+
   @override
   void initState() {
     super.initState();
     InactivityHandler().stopTimer();
+    _loadBannerAd();
     print("timer stop");
     shuffleQuestions(); // Mélange les questions au début
   }
@@ -146,6 +153,44 @@ class _QuizPageState extends State<QuizPage> with RouteAware {
     });
   }
 
+final adUnitId = Platform.isAndroid
+    ? 'ca-app-pub-2953223334752152/2278230890'
+    : 'ca-app-pub-3940256099942544/2435281174';
+    final adtest = 'ca-app-pub-3940256099942544/6300978111';
+
+
+void _loadBannerAd() async {
+  final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+      MediaQuery.sizeOf(context).width.truncate());
+
+  // Assurez-vous que 'size' n'est pas null
+  if (size != null) {
+    _bannerAd = BannerAd(
+      adUnitId: adtest, // Assurez-vous que adUnitId est défini
+      size: size,
+      request: AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (_) {
+          setState(() {
+            _isAdLoaded = true;
+            print("object cc");
+          });
+        },
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+          print('Erreur de chargement de la bannière : $error');
+        },
+      ),
+    );
+
+    _bannerAd.load();
+  } else {
+    print('Erreur : la taille de l\'annonce est nulle.');
+  }
+}
+
+
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -172,6 +217,13 @@ class _QuizPageState extends State<QuizPage> with RouteAware {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+            if (_isAdLoaded)
+              SizedBox(
+                height: _bannerAd.size.height.toDouble(),
+                width: _bannerAd.size.width.toDouble(),
+                child: AdWidget(ad: _bannerAd),
+              ),
+            SizedBox(height: 20),
                 Center(child: Image.asset("assets/quiz.png", height: 200)),
                 Center(
                   child: Text(

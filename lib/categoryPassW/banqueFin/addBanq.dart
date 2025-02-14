@@ -20,8 +20,142 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  // Variables pour la génération de mot de passe ou phrase de passe
+  String generatedPassword = '';
+  bool isPassword = true; // true pour mot de passe, false pour phrase de passe
+  bool useLowerCase = true;
+  bool useUpperCase = true;
+  bool useNumbers = true;
+  bool useSpecialChars = true;
+  double passwordLength = 12;
+  double passphraseLength = 5; // Longueur par défaut de la phrase de passe
+  List<String> wordList = [
+    'baobab',
+    'djembe',
+    'kora',
+    'makossa',
+    'savanes',
+    'éléphant',
+    'lion',
+    'tigre',
+    'cheval',
+    'serpent',
+    'bénin',
+    'brousse',
+    'amitié',
+    'mango',
+    'café',
+    'cacao',
+    'pomme',
+    'banane',
+    'pêche',
+    'village',
+    'marché',
+    'pyramides',
+    'fleur',
+    'arbre',
+    'océan',
+    'rêve',
+    'art',
+    'danse',
+    'rituel',
+    'caravane',
+    'bambou',
+    'dakar',
+    'abidjan',
+    'kinshasa',
+    'ouagadougou',
+    'lagos',
+    'nairobi',
+    'zanzibar',
+    'cotonou',
+    'tunis',
+    'soudan',
+    'togo',
+    'ghana',
+    'mali',
+    'niger',
+    'afrique',
+    'soudanais',
+    'khartoum',
+    'kigali',
+    'dar es salaam',
+    'selassie',
+    'mandela',
+    'kwame',
+    'thabo',
+    'yekatit',
+    'mansa',
+    'ouattara',
+    'diouf',
+    'youssou',
+    'koffi',
+    'cheikh',
+    'kouyaté',
+    'diop',
+    'sankara',
+    'touré',
+    'bouaké',
+    'boubacar',
+    'mbappé',
+    'awotwi',
+    'musa',
+    'conakry',
+    'femi',
+    'wahu',
+    'shaka',
+    'somali',
+    'africain',
+    'nouakchott',
+    'kente',
+    'kompa',
+    'sabar',
+    'jazz',
+    'dakar',
+    'griot',
+    'koulibaly',
+    'koffi',
+    'sissé',
+    'goma',
+    'kinshasa',
+    'télévision',
+    'baskets',
+    'sable',
+    'foyer',
+    'réunion',
+    'fête',
+    'safaris',
+    'paix',
+    'union',
+    'espoir',
+    'béton',
+    'volta',
+    'guépard',
+    'soudanais',
+    'zulu',
+    'kigali',
+    'kerekou',
+    'femme',
+    'boubou',
+    'ouest',
+    'africaine',
+    'mohammed',
+    'cheikh',
+    'salam',
+    'kamara',
+    'george',
+    'katana',
+    'félix',
+    'bakary',
+    'emmanuelle',
+    'safi',
+    'tamara',
+    'espoir',
+    'merveille',
+    'safaris'
+  ];
 
- @override
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     routeObserver.subscribe(this, ModalRoute.of(context)!);
@@ -33,35 +167,32 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
     _intituleController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
-     routeObserver.unsubscribe(this);
-     InactivityHandler().stopTimer();
-    _resetInactivityTimer();
+    routeObserver.unsubscribe(this);
+    InactivityHandler().stopTimer();
     super.dispose();
   }
 
-@override
+  @override
   void initState() {
-    // TODO: implement initState
-     InactivityHandler().stopTimer();
-      print("timer stop");
-    _resetInactivityTimer();
+    InactivityHandler().stopTimer();
+    print("timer stop");
     super.initState();
   }
 
-
   Timer? _inactivityTimer;
- 
   DateTime _lastActivityTime = DateTime.now();
-  
-   // Réinitialiser le timer à chaque interaction de l'utilisateur
+
+  // Réinitialiser le timer à chaque interaction de l'utilisateur
   void _resetInactivityTimer() {
     _lastActivityTime = DateTime.now();
-     _inactivityTimer?.cancel(); // Annule le timer existant
+    _inactivityTimer?.cancel(); // Annule le timer existant
     _startInactivityTimer(); // Redémarre le timer à chaque interaction
-  } 
-   void _startInactivityTimer() {
+  }
+
+  void _startInactivityTimer() {
     _inactivityTimer = Timer(Duration(minutes: 3), _checkInactivity);
   }
+
   void _checkInactivity() {
     if (DateTime.now().difference(_lastActivityTime) >= Duration(minutes: 3)) {
       _redirectToLogin();
@@ -79,16 +210,6 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
     );
   }
 
-
-  String generatedPassword = '';
-  bool useLowerCase = true;
-  bool useUpperCase = true;
-  bool useNumbers = true;
-  bool useSpecialChars = true;
-  double passwordLength = 12;
-
- 
-
   String _generatePassword() {
     String lowerCaseChars = 'abcdefghijklmnopqrstuvwxyz';
     String upperCaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -101,11 +222,28 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
     if (useNumbers) chars += numberChars;
     if (useSpecialChars) chars += specialChars;
 
-    if (chars.isEmpty) return 'Sélectionnez au moins une option';
+    if (isPassword) {
+      if (chars.isEmpty) return 'Sélectionnez au moins une option';
+      Random random = Random.secure();
+      return List.generate(passwordLength.toInt(),
+          (index) => chars[random.nextInt(chars.length)]).join();
+    } else {
+      // Génération de la phrase de passe
+      Random random = Random.secure();
+      String phrase = List.generate(passphraseLength.toInt(),
+          (index) => wordList[random.nextInt(wordList.length)]).join(' ');
 
-    Random random = Random.secure();
-    return List.generate(passwordLength.toInt(),
-        (index) => chars[random.nextInt(chars.length)]).join();
+      // Ajout d'un chiffre ou caractère spécial aléatoire à la fin de la phrase
+      if (useNumbers || useSpecialChars) {
+        String additionalChars = '';
+        if (useNumbers) additionalChars += numberChars;
+        if (useSpecialChars) additionalChars += specialChars;
+
+        phrase += ' ' + additionalChars[random.nextInt(additionalChars.length)];
+      }
+
+      return phrase;
+    }
   }
 
   Future<void> _saveDataB() async {
@@ -128,17 +266,15 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
       onTap: () {
         // Réinitialisez le timer d'inactivité à chaque interaction
         setState(() {
-           _resetInactivityTimer();
-            print("timer annuler quiz");
+          _resetInactivityTimer();
+          print("timer annuler quiz");
         });
-      InactivityHandler().userInteraction(context);
-     
       },
       onPanUpdate: (details) {
-         InactivityHandler().userInteraction(context);
-         setState(() {
-           _resetInactivityTimer();
-            print("timer annuler quiz scrol");
+        InactivityHandler().userInteraction(context);
+        setState(() {
+          _resetInactivityTimer();
+          print("timer annuler quiz scrol");
         });
       },
       child: Scaffold(
@@ -185,17 +321,48 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
                   ),
                 ),
                 SizedBox(height: 20),
+
+                // Choix entre mot de passe et phrase de passe
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Radio<bool>(
+                      value: true,
+                      groupValue: isPassword,
+                      onChanged: (value) {
+                        setState(() {
+                          isPassword = value!;
+                        });
+                      },
+                    ),
+                    Text('Mot de passe'),
+                    Radio<bool>(
+                      value: false,
+                      groupValue: isPassword,
+                      onChanged: (value) {
+                        setState(() {
+                          isPassword = value!;
+                        });
+                      },
+                    ),
+                    Text('Phrase de passe'),
+                  ],
+                ),
+
+                // Widgets Switch pour les options de personnalisation
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Minuscules'),
                     Switch(
                       value: useLowerCase,
-                      onChanged: (value) {
-                        setState(() {
-                          useLowerCase = value;
-                        });
-                      },
+                      onChanged: isPassword
+                          ? (value) {
+                              setState(() {
+                                useLowerCase = value;
+                              });
+                            }
+                          : null,
                     ),
                   ],
                 ),
@@ -205,11 +372,13 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
                     Text('Majuscules'),
                     Switch(
                       value: useUpperCase,
-                      onChanged: (value) {
-                        setState(() {
-                          useUpperCase = value;
-                        });
-                      },
+                      onChanged: isPassword
+                          ? (value) {
+                              setState(() {
+                                useUpperCase = value;
+                              });
+                            }
+                          : null,
                     ),
                   ],
                 ),
@@ -244,16 +413,23 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Longueur : ${passwordLength.toInt()}'),
+                    Text(
+                        'Longueur : ${isPassword ? passwordLength.toInt() : passphraseLength.toInt()}'),
                     Slider(
-                      value: passwordLength,
-                      min: 10,
-                      max: 60,
-                      divisions: 16,
-                      label: passwordLength.toInt().toString(),
+                      value: isPassword ? passwordLength : passphraseLength,
+                      min: isPassword ? 10 : 3,
+                      max: isPassword ? 60 : 10,
+                      divisions: isPassword ? 16 : 7,
+                      label: (isPassword ? passwordLength : passphraseLength)
+                          .toInt()
+                          .toString(),
                       onChanged: (value) {
                         setState(() {
-                          passwordLength = value;
+                          if (isPassword) {
+                            passwordLength = value;
+                          } else {
+                            passphraseLength = value;
+                          }
                         });
                       },
                     ),
@@ -266,11 +442,9 @@ class _AddBanPageState extends State<AddBanPage> with RouteAware {
                     setState(() {
                       generatedPassword = _generatePassword();
                       _passwordController.text = generatedPassword;
-                       _resetInactivityTimer();
-            print("timer annuler quiz quest");
+                      _resetInactivityTimer();
+                      print("timer annuler quiz quest");
                     });
-
-                  
                   },
                   child: Text('Générer le mot de passe'),
                 ),

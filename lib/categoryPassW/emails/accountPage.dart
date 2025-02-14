@@ -15,8 +15,7 @@ class EmailAccountsPage extends StatefulWidget {
   _EmailAccountsPageState createState() => _EmailAccountsPageState();
 }
 
-class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware{
-
+class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -63,8 +62,6 @@ class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware{
     );
   }
 
-
-
   List<String> emailAccounts = [];
 
   InterstitialAd? _interstitialAd;
@@ -73,38 +70,60 @@ class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware{
   @override
   void initState() {
     super.initState();
-     InactivityHandler().stopTimer();
+    InactivityHandler().stopTimer();
     print("timer stop");
     _loadEmailAccounts();
     _loadInterstitialAd();
+    // Utiliser un délai pour s'assurer que l'annonce a le temps de se charger
+    Future.delayed(Duration(seconds: 8), () {
+      if (_isInterstitialAdReady) {
+        _showInterstitialAd(); // Afficher l'annonce interstitielle si prête
+      } else {
+        print("L'annonce n'est toujours pas prête après 8 seconde");
+      }
+    });
   }
 
   void _loadInterstitialAd() {
     InterstitialAd.load(
-      // adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-      adUnitId: 'ca-app-pub-2953223334752152/1287081458', // pour le reel
+      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+      // adUnitId: 'ca-app-pub-2953223334752152/1287081458', // reel
       request: AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
           _interstitialAd = ad;
           _isInterstitialAdReady = true;
-          _showInterstitialAd(); // Afficher la pub dès qu'elle est prête
+
+          // Écoutez l'événement de fermeture de l'annonce
+          ad.fullScreenContentCallback = FullScreenContentCallback(
+            onAdDismissedFullScreenContent: (InterstitialAd ad) {
+              ad.dispose(); // Libérez les ressources de l'annonce
+              _loadInterstitialAd(); // Chargez une nouvelle annonce
+            },
+          );
         },
         onAdFailedToLoad: (LoadAdError error) {
           print(
               'Échec du chargement d\'une annonce interstitielle: ${error.message}');
           _isInterstitialAdReady = false;
+
+          // Essayez de recharger l'annonce après un délai
+          Future.delayed(Duration(seconds: 5), () {
+            _loadInterstitialAd();
+          });
         },
       ),
     );
   }
 
-  // Fonction pour afficher l'interstitiel/ Mode reel
+// Fonction pour afficher l'interstitiel
   void _showInterstitialAd() {
     if (_isInterstitialAdReady) {
       _interstitialAd?.show();
     } else {
       print('L\'annonce interstitielle n\'est pas encore prête');
+      // Vous pouvez également essayer de recharger l'annonce ici si nécessaire
+      _loadInterstitialAd();
     }
   }
 
@@ -158,7 +177,7 @@ class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware{
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-       onTap: () {
+      onTap: () {
         // Réinitialisez le timer d'inactivité à chaque interaction
         setState(() {
           _resetInactivityTimer();
@@ -175,7 +194,7 @@ class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware{
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Liste des comptes email'),
+          title: Text('Comptes email'),
         ),
         body: emailAccounts.isEmpty
             ? Center(child: Text('Aucun compte enregistré'))
@@ -189,23 +208,23 @@ class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware{
                   final username = accountData[1];
                   final password = accountData[2];
                   final date = accountData.length > 3 ? accountData[3] : '';
-      
+
                   return GestureDetector(
-                     onTap: () {
-        // Réinitialisez le timer d'inactivité à chaque interaction
-        setState(() {
-          _resetInactivityTimer();
-          print("timer annuler quiz");
-        });
-        InactivityHandler().userInteraction(context);
-      },
-      onPanUpdate: (details) {
-        InactivityHandler().userInteraction(context);
-        setState(() {
-          _resetInactivityTimer();
-          print("timer annuler quiz scrol");
-        });
-      },
+                    onTap: () {
+                      // Réinitialisez le timer d'inactivité à chaque interaction
+                      setState(() {
+                        _resetInactivityTimer();
+                        print("timer annuler quiz");
+                      });
+                      InactivityHandler().userInteraction(context);
+                    },
+                    onPanUpdate: (details) {
+                      InactivityHandler().userInteraction(context);
+                      setState(() {
+                        _resetInactivityTimer();
+                        print("timer annuler quiz scrol");
+                      });
+                    },
                     child: Card(
                       margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                       child: ListTile(
@@ -221,32 +240,42 @@ class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware{
                           onSelected: (value) {
                             if (value == 'Voir le mot de passe') {
                               showDialog(
-                                context: context,
-                                builder: (context) => AlertDialog(
-                                  title: Text('Mot de passe'),
-                                  content: Row(
-                                    children: [
-                                      Text(password),
-                                      IconButton(
-                                          onPressed: () {
-                                            if (password.isNotEmpty) {
-                                              _copyToClipboard(password);
-                                            }
-                                          },
-                                          icon: Icon(
-                                            Icons.copy,
-                                            color: colorScheme.primary,
-                                          )),
-                                    ],
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: Text('Fermer'),
-                                    ),
-                                  ],
-                                ),
-                              );
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                        title: Text('Mot de passe'),
+                                        content: SingleChildScrollView(
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                // Utilisez Expanded ici
+                                                child: Text(
+                                                  password,
+                                                  overflow: TextOverflow
+                                                      .ellipsis, // Pour couper le texte si nécessaire
+                                                ),
+                                              ),
+                                              IconButton(
+                                                onPressed: () {
+                                                  if (password.isNotEmpty) {
+                                                    _copyToClipboard(password);
+                                                  }
+                                                },
+                                                icon: Icon(
+                                                  Icons.copy,
+                                                  color: colorScheme.primary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context),
+                                            child: Text('Fermer'),
+                                          ),
+                                        ],
+                                      ));
                             } else if (value == 'Supprimer') {
                               _deleteEmailAccount(index);
                             }

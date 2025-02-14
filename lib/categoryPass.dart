@@ -1,15 +1,12 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
-
 import 'package:generateur_mdp/categoryPassW/banqueFin/addBanq.dart';
 import 'package:generateur_mdp/categoryPassW/ecom/addEcom.dart';
-
 import 'package:generateur_mdp/categoryPassW/emails/addEmail.dart';
 import 'package:generateur_mdp/categoryPassW/reseauxSociaux/addReseau.dart';
 import 'package:generateur_mdp/categoryPassW/streami/addStream.dart';
-import 'package:generateur_mdp/main.dart';
+import 'package:generateur_mdp/main.dart'; 
 import 'package:generateur_mdp/model/inactive.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +17,7 @@ class HomeGenerator extends StatefulWidget {
   @override
   State<HomeGenerator> createState() => _HomeGeneratorState();
 }
-
+ 
 class _HomeGeneratorState extends State<HomeGenerator> with RouteAware {
   @override
   void didChangeDependencies() {

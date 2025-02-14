@@ -139,7 +139,7 @@ class _ListEcomPageState extends State<ListEcomPage> with RouteAware {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Liste des Comptes'),
+          title: Text('Comptes e-commerce'),
         ),
         body: AccountsE.isEmpty
             ? Center(child: Text('Aucun compte enregistré'))
@@ -187,29 +187,40 @@ class _ListEcomPageState extends State<ListEcomPage> with RouteAware {
                               showDialog(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: Text('Mot de passe'),
-                                  content: Row(
-                                    children: [
-                                      Text(password),
-                                      IconButton(
-                                          onPressed: () {
-                                            if (password.isNotEmpty) {
-                                              _copyToClipboard(password);
-                                            }
-                                          },
-                                          icon: Icon(
-                                            Icons.copy,
-                                            color: colorScheme.primary,
-                                          )),
-                                    ],
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: Text('Fermer'),
-                                    ),
-                                  ],
-                                ),
+                                        title: Text('Mot de passe'),
+                                        content: SingleChildScrollView(
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                // Utilisez Expanded ici
+                                                child: Text(
+                                                  password,
+                                                  overflow: TextOverflow
+                                                      .ellipsis, // Pour couper le texte si nécessaire
+                                                ),
+                                              ),
+                                              IconButton(
+                                                onPressed: () {
+                                                  if (password.isNotEmpty) {
+                                                    _copyToClipboard(password);
+                                                  }
+                                                },
+                                                icon: Icon(
+                                                  Icons.copy,
+                                                  color: colorScheme.primary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context),
+                                            child: Text('Fermer'),
+                                          ),
+                                        ],
+                                      )
                               );
                             } else if (value == 'Supprimer') {
                               _deleteEmailAccount(index);

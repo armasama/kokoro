@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
-
 import 'package:generateur_mdp/categoryPassW/ecom/listEcomPage.dart';
 import 'package:generateur_mdp/main.dart';
 import 'package:generateur_mdp/model/inactive.dart';
@@ -19,6 +18,34 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  // Variables pour gérer le timer d'inactivité
+  Timer? _inactivityTimer;
+  DateTime _lastActivityTime = DateTime.now();
+
+  // Variables pour la génération de mot de passe ou phrase de passe
+  String generatedPassword = '';
+  bool isPassword = true; // true pour mot de passe, false pour phrase de passe
+  bool useLowerCase = true;
+  bool useUpperCase = true;
+  bool useNumbers = true;
+  bool useSpecialChars = true;
+  double passwordLength = 12;
+  double passphraseLength = 5; // Longueur par défaut de la phrase de passe
+ List<String> wordList = [
+  'baobab', 'djembe', 'kora', 'makossa', 'savanes', 'éléphant', 'lion', 'tigre', 'cheval', 'serpent','bénin',
+  'brousse', 'amitié', 'mango', 'café', 'cacao', 'pomme', 'banane', 'pêche', 'village', 'marché',
+  'pyramides', 'fleur', 'arbre', 'océan', 'rêve', 'art', 'danse', 'rituel', 'caravane', 'bambou',
+  'dakar', 'abidjan', 'kinshasa', 'ouagadougou', 'lagos', 'nairobi', 'zanzibar', 'cotonou', 'tunis',
+  'soudan', 'togo', 'ghana', 'mali', 'niger', 'afrique', 'soudanais', 'khartoum', 'kigali', 'dar es salaam',
+  'selassie', 'mandela', 'kwame', 'thabo', 'yekatit', 'mansa', 'ouattara', 'diouf', 'youssou', 'koffi',
+  'cheikh', 'kouyaté', 'diop', 'sankara', 'touré', 'bouaké', 'boubacar', 'mbappé', 'awotwi', 'musa', 
+  'conakry', 'femi', 'wahu', 'shaka', 'somali', 'africain', 'nouakchott', 'kente', 'kompa', 'sabar', 'jazz',
+  'dakar', 'griot', 'koulibaly', 'koffi', 'sissé', 'goma', 'kinshasa', 'télévision', 'baskets', 'sable',
+  'foyer', 'réunion', 'fête', 'safaris', 'paix', 'union', 'espoir', 'béton', 'volta', 'guépard', 'soudanais',
+  'zulu', 'kigali', 'kerekou', 'femme', 'boubou', 'ouest', 'africaine', 'mohammed', 'cheikh', 'salam',
+  'kamara', 'george', 'katana', 'félix', 'bakary', 'emmanuelle', 'safi', 'tamara', 'espoir', 'merveille', 'safaris'
+];
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -26,10 +53,23 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
     InactivityHandler().startTimer(context);
   }
 
-  // Variables pour gérer le timer d'inactivité
-  Timer? _inactivityTimer;
-  // 5 minutes d'inactivité
-  DateTime _lastActivityTime = DateTime.now();
+  @override
+  void initState() {
+    super.initState();
+    InactivityHandler().stopTimer();
+    print("timer stop");
+  }
+
+  @override
+  void dispose() {
+    _intituleController.dispose();
+    _usernameController.dispose();
+    _passwordController.dispose();
+    routeObserver.unsubscribe(this);
+    InactivityHandler().stopTimer();
+    super.dispose();
+  }
+
   // Réinitialiser le timer à chaque interaction de l'utilisateur
   void _resetInactivityTimer() {
     _lastActivityTime = DateTime.now();
@@ -58,30 +98,6 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    InactivityHandler().stopTimer();
-    print("timer stop");
-  }
-
-  String generatedPassword = '';
-  bool useLowerCase = true;
-  bool useUpperCase = true;
-  bool useNumbers = true;
-  bool useSpecialChars = true;
-  double passwordLength = 12;
-
-  @override
-  void dispose() {
-    _intituleController.dispose();
-    _usernameController.dispose();
-    _passwordController.dispose();
-    routeObserver.unsubscribe(this);
-    InactivityHandler().stopTimer();
-    super.dispose();
-  }
-
   String _generatePassword() {
     String lowerCaseChars = 'abcdefghijklmnopqrstuvwxyz';
     String upperCaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -94,11 +110,29 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
     if (useNumbers) chars += numberChars;
     if (useSpecialChars) chars += specialChars;
 
-    if (chars.isEmpty) return 'Sélectionnez au moins une option';
+    if (isPassword) {
+      if (chars.isEmpty) return 'Sélectionnez au moins une option';
+      Random random = Random.secure();
+      return List.generate(passwordLength.toInt(),
+          (index) => chars[random.nextInt(chars.length)]).join();
+    } else {
+      // Génération de la phrase de passe
+      Random random = Random.secure();
+      String phrase = List.generate(passphraseLength.toInt(),
+              (index) => wordList[random.nextInt(wordList.length)])
+          .join(' ');
 
-    Random random = Random.secure();
-    return List.generate(passwordLength.toInt(),
-        (index) => chars[random.nextInt(chars.length)]).join();
+      // Ajout d'un chiffre ou caractère spécial aléatoire à la fin de la phrase
+      if (useNumbers || useSpecialChars) {
+        String additionalChars = '';
+        if (useNumbers) additionalChars += numberChars;
+        if (useSpecialChars) additionalChars += specialChars;
+
+        phrase += ' ' + additionalChars[random.nextInt(additionalChars.length)];
+      }
+
+      return phrase;
+    }
   }
 
   Future<void> _saveDataE() async {
@@ -177,17 +211,46 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
                   ),
                 ),
                 SizedBox(height: 20),
+
+                // Choix entre mot de passe et phrase de passe
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Radio<bool>(
+                      value: true,
+                      groupValue: isPassword,
+                      onChanged: (value) {
+                        setState(() {
+                          isPassword = value!;
+                        });
+                      },
+                    ),
+                    Text('Mot de passe'),
+                    Radio<bool>(
+                      value: false,
+                      groupValue: isPassword,
+                      onChanged: (value) {
+                        setState(() {
+                          isPassword = value!;
+                        });
+                      },
+                    ),
+                    Text('Phrase de passe'),
+                  ],
+                ),
+
+                // Widgets Switch pour les options de personnalisation
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Minuscules'),
                     Switch(
                       value: useLowerCase,
-                      onChanged: (value) {
+                      onChanged: isPassword ? (value) {
                         setState(() {
                           useLowerCase = value;
                         });
-                      },
+                      } : null,
                     ),
                   ],
                 ),
@@ -197,11 +260,11 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
                     Text('Majuscules'),
                     Switch(
                       value: useUpperCase,
-                      onChanged: (value) {
+                      onChanged: isPassword ? (value) {
                         setState(() {
                           useUpperCase = value;
                         });
-                      },
+                      } : null,
                     ),
                   ],
                 ),
@@ -236,16 +299,20 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Longueur : ${passwordLength.toInt()}'),
+                    Text('Longueur : ${isPassword ? passwordLength.toInt() : passphraseLength.toInt()}'),
                     Slider(
-                      value: passwordLength,
-                      min: 10,
-                      max: 60,
-                      divisions: 16,
-                      label: passwordLength.toInt().toString(),
+                      value: isPassword ? passwordLength : passphraseLength,
+                      min: isPassword ? 10 : 3,
+                      max: isPassword ? 60 : 10,
+                      divisions: isPassword ? 16 : 7,
+                      label: (isPassword ? passwordLength : passphraseLength).toInt().toString(),
                       onChanged: (value) {
                         setState(() {
-                          passwordLength = value;
+                          if (isPassword) {
+                            passwordLength = value;
+                          } else {
+                            passphraseLength = value;
+                          }
                         });
                       },
                     ),
@@ -254,9 +321,12 @@ class _AddEcomPageState extends State<AddEcomPage> with RouteAware {
                 SizedBox(height: 20),
                 ElevatedButton(
                   onPressed: () {
+                    InactivityHandler().userInteraction(context);
                     setState(() {
                       generatedPassword = _generatePassword();
                       _passwordController.text = generatedPassword;
+                      _resetInactivityTimer();
+                      print("timer annuler quiz quest");
                     });
                   },
                   child: Text('Générer le mot de passe'),
