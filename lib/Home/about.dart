@@ -7,6 +7,8 @@ import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/categoryPass.dart';
 import 'package:generateur_mdp/main.dart';
 import 'package:generateur_mdp/model/inactive.dart';
+import 'package:generateur_mdp/theme_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AboutApp extends StatefulWidget {
@@ -70,6 +72,8 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return GestureDetector(
       onTap: () {
         // Réinitialisez le timer d'inactivité à chaque interaction
@@ -90,10 +94,10 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
         appBar: AppBar(
           title: Text('À propos'),
           centerTitle: true,
-          backgroundColor: colorScheme.primary,
+       //   backgroundColor: colorScheme.primary,
         ),
         body: Container(
-          color: Colors.lightBlue[50],
+          color:isDarkMode?Colors.black: Colors.lightBlue[50],
           child: SingleChildScrollView(
             padding: EdgeInsets.all(16.0),
             child: Column(
@@ -103,6 +107,7 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
                   child: Image.asset(
                     'assets/k.png',
                     height: 120,
+                    color: isDarkMode?Colors.white : null,
                   ),
                 ),
                 SizedBox(height: 20),
@@ -120,7 +125,7 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
                 SizedBox(height: 10),
                 Text(
                   'KôKôRô est une application innovante conçue pour vous aider à générer des mots de passe sécurisés et à comprendre l\'importance de la sécurité en ligne.',
-                  style: TextStyle(fontSize: 18, color: Colors.black87),
+                  style: TextStyle(fontSize: 18, color:isDarkMode?Colors.white: Colors.black87),
                 ),
                 SizedBox(height: 20),
                 Center(
@@ -151,7 +156,7 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
                 SizedBox(height: 10),
                 Text(
                   'Les mots de passe sont souvent la première ligne de défense contre le vol de données et d\'identité. Notre application vous aide à créer des mots de passe forts et uniques pour protéger vos informations personnelles.',
-                  style: TextStyle(fontSize: 18, color: Colors.black87),
+                  style: TextStyle(fontSize: 18, color:isDarkMode?Colors.white: Colors.black87),
                 ),
                 SizedBox(height: 20),
                 Center(
@@ -168,7 +173,7 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
                 SizedBox(height: 10),
                 Text(
                   'Pour toute question ou suggestion, n\'hésitez pas à nous contacter à :',
-                  style: TextStyle(fontSize: 18, color: Colors.black87),
+                  style: TextStyle(fontSize: 18, color:isDarkMode?Colors.white: Colors.black87),
                 ),
                 SizedBox(height: 5),
                 Text(
@@ -188,6 +193,8 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
   }
 
   List<Widget> _buildFeatureList() {
+        final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     List<String> features = [
       'Générateur de mots de passe sécurisés',
       'Conseils et astuces de sécurité',
@@ -222,7 +229,7 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
                     Expanded(
                       child: Text(
                         feature,
-                        style: TextStyle(fontSize: 18, color: Colors.black87),
+                        style: TextStyle(fontSize: 18, color:isDarkMode?Colors.white: Colors.black87),
                       ),
                     ),
                   ],

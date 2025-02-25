@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/main.dart';
 import 'package:generateur_mdp/model/inactive.dart';
+import 'package:generateur_mdp/theme_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PasswordStrengthCalculator extends StatefulWidget {
@@ -69,6 +71,7 @@ class _PasswordStrengthCalculatorState extends State<PasswordStrengthCalculator>
     print("timer stop");
   }
 
+  // ignore: unused_field
   String _password = '';
   String _strengthMessage = '';
 
@@ -114,6 +117,9 @@ class _PasswordStrengthCalculatorState extends State<PasswordStrengthCalculator>
   final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
   @override
   Widget build(BuildContext context) {
+    
+     final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return GestureDetector(
       onTap: () {
         // Réinitialisez le timer d'inactivité à chaque interaction
@@ -133,7 +139,7 @@ class _PasswordStrengthCalculatorState extends State<PasswordStrengthCalculator>
       child: Scaffold(
         appBar: AppBar(
           title: Text('Calculateur de force'),
-          backgroundColor: colorScheme.primary,
+       //   backgroundColor: colorScheme.primary,
         ),
         body: SingleChildScrollView(
           child: Padding(
@@ -143,6 +149,7 @@ class _PasswordStrengthCalculatorState extends State<PasswordStrengthCalculator>
                 Image.asset(
                   "assets/k.png",
                   height: 200,
+                  color:isDarkMode?Colors.white : null ,
                 ),
                 TextField(
                   onChanged: _calculateStrength,

@@ -3,10 +3,8 @@ import 'package:generateur_mdp/config/appColors.dart';
 import 'package:generateur_mdp/model/inactive.dart';
 import 'package:generateur_mdp/notif.dart';
 import 'package:generateur_mdp/splashScreen.dart';
-import 'package:generateur_mdp/theme.dart';
 import 'package:generateur_mdp/theme_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:showcaseview/showcaseview.dart';
 import 'package:workmanager/workmanager.dart';
 
 
@@ -42,17 +40,37 @@ final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<v
 //   }
 // }
 
+//ancien callback probleme
+// void callbackDispatcher() {
+//   Workmanager().executeTask((task, inputData) async {
+//     await NotificationService.init();
+
+//     if (task == "daily_reminder") {
+//       await NotificationService.showReminderNotification();
+//     } else if (task == "password_change_reminder") {
+//       await NotificationService.checkAndScheduleReminder();
+//     }
+
+//     return Future.value(true);
+//   });
+// }
+
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
-    await NotificationService.init();
+    try {
+      await NotificationService.init();
 
-    if (task == "daily_reminder") {
-      await NotificationService.showReminderNotification();
-    } else if (task == "password_change_reminder") {
-      await NotificationService.checkAndScheduleReminder();
+      if (task == "daily_reminder") {
+        await NotificationService.showReminderNotification();
+      } else if (task == "password_change_reminder") {
+        await NotificationService.checkAndScheduleReminder();
+      }
+
+      return Future.value(true);
+    } catch (e) {
+      print('Error in callbackDispatcher: $e');
+      return Future.value(true);
     }
-
-    return Future.value(true);
   });
 }
 

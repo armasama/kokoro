@@ -1,17 +1,14 @@
 // ignore_for_file: prefer_const_constructors, unused_element, sized_box_for_whitespace
 
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/Home/quotesCarousel.dart';
 import 'package:generateur_mdp/Home/tips.dart';
 import 'package:generateur_mdp/calculator.dart';
 import 'package:generateur_mdp/categoryPass.dart';
 import 'package:generateur_mdp/config/appColors.dart';
-import 'package:generateur_mdp/notif.dart';
 import 'package:generateur_mdp/quizPage.dart';
 import 'package:generateur_mdp/savoir.dart';
-import 'package:generateur_mdp/theme.dart';
 import 'package:generateur_mdp/theme_provider.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:marquee/marquee.dart';
@@ -83,8 +80,8 @@ class _HomePage1State extends State<HomePage1> {
 //pub intertitiel
   void _loadInterstitialAd() {
     InterstitialAd.load(
-      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-      // adUnitId: 'ca-app-pub-2953223334752152/1287081458', // reel
+    //  adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+       adUnitId: 'ca-app-pub-2953223334752152/1287081458', // reel
       request: AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
@@ -125,9 +122,10 @@ class _HomePage1State extends State<HomePage1> {
   }
 
 //pub barniere
-  final adUnitId = Platform.isAndroid
-      ? 'ca-app-pub-2953223334752152/2278230890'
-      : 'ca-app-pub-3940256099942544/2435281174';
+  final adUnitId = 'ca-app-pub-2953223334752152/2278230890';
+  // final adUnitId = Platform.isAndroid
+  //     ? 'ca-app-pub-2953223334752152/2278230890'
+  //     : 'ca-app-pub-3940256099942544/2435281174';    
 
   void _loadBannerAd() async {
     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
@@ -160,7 +158,8 @@ class _HomePage1State extends State<HomePage1> {
 
   void _loadRewardedAd() {
     RewardedAd.load(
-      adUnitId: "ca-app-pub-3940256099942544/5224354917", // Remplace par ton ID
+       adUnitId:"ca-app-pub-2953223334752152/5831392701", //id reel
+     // adUnitId: "ca-app-pub-3940256099942544/5224354917", // Remplace par ton ID
       request: AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (RewardedAd ad) {
@@ -174,6 +173,7 @@ class _HomePage1State extends State<HomePage1> {
       ),
     );
   }
+
   void _showRewardedAd() {
     if (_rewardedAd != null) {
       _rewardedAd!.show(
@@ -185,6 +185,7 @@ class _HomePage1State extends State<HomePage1> {
       print("La vidéo n'est pas encore prête");
     }
   }
+
   void _showThanksDialog() {
     showDialog(
       context: context,
@@ -253,33 +254,33 @@ class _HomePage1State extends State<HomePage1> {
     final themeProvider = Provider.of<ThemeProvider>(context);
     bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return Scaffold(
-      backgroundColor: colorScheme.primary,
+      backgroundColor: isDarkMode ? Colors.black : colorScheme.primary,
       appBar: AppBar(
-  title: Text("Bienvenue sur KôKôRô"),
-  automaticallyImplyLeading: false,
-  actions: [
-    Padding(
-      padding: const EdgeInsets.only(right: 16.0),
-      child: Row(
-        children: [
-          // Icône de la lune qui change de couleur selon le thème
-          Icon(
-            Icons.brightness_3, // Lune
-            color: isDarkMode ? Colors.yellow : Colors.black, // Jaune en mode sombre, noir en mode clair
-          ),
-        //  SizedBox(width: 1.0), // Espacement entre l'icône et le Switch
-          Switch(
-            value: isDarkMode,
-            onChanged: (bool value) {
-              themeProvider.toggleTheme(); // Vous pouvez appeler la fonction qui change le thème ici
-            },
+        title: Text("KôKôRô"),
+        automaticallyImplyLeading: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: Row(
+              children: [
+                // Icône de la lune qui change de couleur selon le thème
+                Icon(
+                  Icons.brightness_3, // Lune
+                  color: isDarkMode
+                      ? Colors.yellow
+                      : Colors.black, // Jaune en mode sombre, noir en mode clair
+                ),
+                Switch(
+                  value: isDarkMode,
+                  onChanged: (bool value) {
+                    themeProvider.toggleTheme(); // Vous pouvez appeler la fonction qui change le thème ici
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
-    ),
-  ],
-),
-
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
@@ -299,32 +300,6 @@ class _HomePage1State extends State<HomePage1> {
                     )),
               ],
             ),
-            ElevatedButton(
-          onPressed: _rewardedAd != null ? _showRewardedAd : null,
-          child: Text("Soutenez-nous en regardant une vidéo"),
-        ),
-            // ElevatedButton(
-            //   onPressed: () {
-            //     NotificationService.showReminderNotification();
-            //   },
-            //   child: Text('Tester Notification de Rappel (2 jours)'),
-            // ),
-            // SizedBox(height: 20),
-            // ElevatedButton(
-            //   onPressed: () {
-            //     NotificationService.showPasswordChangeNotification();
-            //   },
-            //   child:
-            //       Text('Tester Notification de Changement de MDP (30 jours)'),
-            // ),
-            // Center(
-            //   child: SwitchListTile(
-            //     title: Text('Mode Sombre'),
-            //     value: isDarkMode,
-            //     onChanged: (bool value) => themeProvider.toggleTheme(),
-            //   ),
-            // ),
-
             SizedBox(height: 10),
             if (_isAdLoaded)
               SizedBox(
@@ -338,7 +313,7 @@ class _HomePage1State extends State<HomePage1> {
               child: Marquee(
                 text:
                     'Statistiques sur la cybersécurité: 80% des utilisateurs ont des mots de passe faibles. 40% ne changent jamais leur mot de passe.',
-                style: TextStyle(fontSize: 16, color: Colors.white),
+                style: TextStyle(fontSize: 16, color: isDarkMode ? Colors.white : Colors.black),
                 scrollAxis: Axis.horizontal,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 blankSpace: 20.0,
@@ -363,7 +338,7 @@ class _HomePage1State extends State<HomePage1> {
                 buildCard(
                   icon: Icons.vpn_key,
                   title: "Catégories de comptes",
-                  color: Colors.teal[100]!,
+                  color: isDarkMode ? Colors.white : Colors.teal[100]!,
                   onTap: () {
                     Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => HomeGenerator()));
@@ -374,7 +349,7 @@ class _HomePage1State extends State<HomePage1> {
                 buildCard(
                   icon: Icons.security,
                   title: "Calculateur de force de mot de passe",
-                  color: Colors.white,
+                  color: isDarkMode ? Colors.white : Colors.white,
                   onTap: () {
                     Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => PasswordStrengthCalculator()));
@@ -390,7 +365,7 @@ class _HomePage1State extends State<HomePage1> {
                 buildCard(
                   icon: Icons.quiz,
                   title: "Quiz Sécurité",
-                  color: Colors.white,
+                  color: isDarkMode ? Colors.white : Colors.white,
                   onTap: () {
                     Navigator.of(context)
                         .push(MaterialPageRoute(builder: (_) => QuizPage()));
@@ -401,7 +376,7 @@ class _HomePage1State extends State<HomePage1> {
                 buildCard(
                   icon: Icons.lightbulb,
                   title: "Le saviez-vous ?",
-                  color: Colors.white,
+                  color: isDarkMode ? Colors.white : Colors.white,
                   onTap: () {
                     Navigator.of(context)
                         .push(MaterialPageRoute(builder: (_) => Savoir()));
@@ -415,11 +390,23 @@ class _HomePage1State extends State<HomePage1> {
           ],
         ),
       ),
-        floatingActionButton: FloatingActionButton.extended(
-        onPressed: _rewardedAd != null ? _showRewardedAd : null,
-        icon: Icon(Icons.play_circle_fill),
-        label: Text("Soutenez-nous"),
-        backgroundColor: Colors.blue,
+      floatingActionButton: SizedBox(
+        width: 180, // Ajuste la taille du bouton
+        height: 38,
+        child: FloatingActionButton.extended(
+          onPressed: _rewardedAd != null
+              ? _showRewardedAd
+              : null, // Désactivé si la vidéo n'est pas prête
+          icon: Icon(Icons.play_circle_fill, size: 24),
+          label: Text(
+            "Soutenez-nous ",
+            style: TextStyle(fontSize: 14),
+          ),
+          backgroundColor: _rewardedAd != null
+              ? AppColors.Ter
+              : Colors.grey, // Bleu si prêt, gris sinon
+          disabledElevation: 0, // Enlève l'ombre quand désactivé
+        ),
       ),
     );
   }

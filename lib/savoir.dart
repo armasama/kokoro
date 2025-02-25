@@ -4,9 +4,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
-import 'package:generateur_mdp/categoryPass.dart';
 import 'package:generateur_mdp/main.dart';
 import 'package:generateur_mdp/model/inactive.dart';
+import 'package:generateur_mdp/theme_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Savoir extends StatefulWidget {
@@ -133,6 +134,8 @@ class _SavoirState extends State<Savoir> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return GestureDetector(
       onTap: () {
         // Réinitialisez le timer d'inactivité à chaque interaction
@@ -153,10 +156,10 @@ class _SavoirState extends State<Savoir> with RouteAware {
       child: Scaffold(
         appBar: AppBar(
           title: Text('Le Saviez-vous ?'),
-          backgroundColor: colorScheme.primary,
+        //  backgroundColor: colorScheme.primary,
         ),
         body: Container(
-          color: Colors.lightBlue[50], // Couleur de fond
+          color:isDarkMode?Colors.black: Colors.lightBlue[50], // Couleur de fond
           child: SingleChildScrollView(
             child: Column(
               children: [

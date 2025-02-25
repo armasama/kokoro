@@ -144,6 +144,7 @@ class _AddEmailPageState extends State<AddEmailPage> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    
     return GestureDetector(
          onTap: () {
         // Réinitialisez le timer d'inactivité à chaque interaction
@@ -160,7 +161,9 @@ class _AddEmailPageState extends State<AddEmailPage> with RouteAware {
           print("timer annuler quiz scrol");
         });
       },
+      
       child: Scaffold(
+     //   backgroundColor:  isDarkMode ? Colors.white : Colors.black,
         appBar: AppBar(
           title: Text('Ajouter un Email'),
           actions: [

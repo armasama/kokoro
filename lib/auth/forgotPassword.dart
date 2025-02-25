@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/config/appColors.dart';
+import 'package:generateur_mdp/theme_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:generateur_mdp/auth/login.dart'; // Assurez-vous d'importer la bonne page de login
 
@@ -93,89 +95,69 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         MaterialPageRoute(
             builder: (context) => LoginScreen()), // Page de connexion
       );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("Mot de passe changé avec succès")));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return Scaffold(
       appBar: AppBar(title: Text('Mot de passe oublié')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Text('Question de sécurité',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            ),
-            SizedBox(height: 20),
-            Text(_savedQuestion ?? 'Aucune question de sécurité définie',
-                style: TextStyle(fontSize: 16)),
-            if (!_isQuestionCorrect) ...[
-              SizedBox(height: 20),
-              TextFormField(
-                controller: _answerController,
-                decoration: InputDecoration(labelText: 'Votre réponse'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Veuillez répondre à la question';
-                  }
-                  return null;
-                },
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Text('Question de sécurité',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               ),
               SizedBox(height: 20),
-              SizedBox(
-                child: ElevatedButton(
-                  onPressed: _checkAnswer,
-                  child: Text('Vérifier la réponse',
-                      style: TextStyle(fontSize: 18)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.Ter,
+              Text(_savedQuestion ?? 'Aucune question de sécurité définie',
+                  style: TextStyle(fontSize: 16)),
+              if (!_isQuestionCorrect) ...[
+                SizedBox(height: 20),
+                TextFormField(
+                  controller: _answerController,
+                  decoration: InputDecoration(labelText: 'Votre réponse'),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Veuillez répondre à la question';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 20),
+                SizedBox(
+                  child: ElevatedButton(
+                    onPressed: _checkAnswer,
+                    child: Text('Vérifier la réponse',
+                        style: TextStyle(fontSize: 18)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:isDarkMode ? Colors.white : AppColors.Ter,
+                    ),
                   ),
                 ),
-              ),
-            ] else ...[
-              SizedBox(height: 20),
-              Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    TextFormField(
-                      controller: _newPasswordController,
-                      onChanged: (value) {
-                        setState(() {
-                          passwordStrength = _validatePasswordStrength(value);
-                        });
-                      },
-                      obscureText: !_isPasswordVisible,
-                      decoration: InputDecoration(
-                        labelText: 'Nouveau mot de passe',
-                        suffixIcon: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _isPasswordVisible = !_isPasswordVisible;
-                            });
-                          },
-                          child: Icon(
-                            _isPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ),
-                      validator: _validatePasswordStrength,
-                    ),
-                    SizedBox(height: 20),
-                    // Indicateurs de force du mot de passe
-
-                    SizedBox(height: 20),
-                    TextFormField(
-                      controller: _confirmPasswordController,
-                      obscureText: !_isPasswordVisible,
-                      decoration: InputDecoration(
-                          labelText: 'Confirmer le mot de passe',
+              ] else ...[
+                SizedBox(height: 20),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: _newPasswordController,
+                        onChanged: (value) {
+                          setState(() {
+                            passwordStrength = _validatePasswordStrength(value);
+                          });
+                        },
+                        obscureText: !_isPasswordVisible,
+                        decoration: InputDecoration(
+                          labelText: 'Nouveau mot de passe',
                           suffixIcon: GestureDetector(
                             onTap: () {
                               setState(() {
@@ -188,41 +170,67 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                   : Icons.visibility_off,
                               color: Colors.grey,
                             ),
-                          )),
-                      validator: (value) {
-                        if (value != _newPasswordController.text) {
-                          return 'Les mots de passe ne correspondent pas';
-                        }
-                        return null;
-                      },
-                    ),
-                    SizedBox(height: 20),
-                    TextFormField(
-                      controller: _hintController,
-                      decoration:
-                          InputDecoration(labelText: 'Indice de mot de passe'),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Veuillez entrer un indice';
-                        }
-                        return null;
-                      },
-                    ),
-                    SizedBox(height: 10),
-                    blocCriteres(newPasswordController: _newPasswordController),
-                    SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: _updatePassword,
-                      child: Text('Mettre à jour le mot de passe'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.Ter,
+                          ),
+                        ),
+                        validator: _validatePasswordStrength,
                       ),
-                    ),
-                  ],
+                      SizedBox(height: 20),
+                      // Indicateurs de force du mot de passe
+        
+                      SizedBox(height: 20),
+                      TextFormField(
+                        controller: _confirmPasswordController,
+                        obscureText: !_isPasswordVisible,
+                        decoration: InputDecoration(
+                            labelText: 'Confirmer le mot de passe',
+                            suffixIcon: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _isPasswordVisible = !_isPasswordVisible;
+                                });
+                              },
+                              child: Icon(
+                                _isPasswordVisible
+                                    ? Icons.visibility
+                                    : Icons.visibility_off,
+                                color: Colors.grey,
+                              ),
+                            )),
+                        validator: (value) {
+                          if (value != _newPasswordController.text) {
+                            return 'Les mots de passe ne correspondent pas';
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 20),
+                      TextFormField(
+                        controller: _hintController,
+                        decoration:
+                            InputDecoration(labelText: 'Indice de mot de passe'),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Veuillez entrer un indice';
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 10),
+                      blocCriteres(newPasswordController: _newPasswordController),
+                      SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _updatePassword,
+                        child: Text('Mettre à jour le mot de passe'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:isDarkMode ? Colors.white: AppColors.Ter,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -239,6 +247,8 @@ class blocCriteres extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -259,7 +269,7 @@ class blocCriteres extends StatelessWidget {
                 SizedBox(width: 5),
                 Text(
                   'Au moins 8 caractères',
-                  style: TextStyle(color: Colors.black),
+                  style: TextStyle(color:isDarkMode?Colors.white: Colors.black),
                 ),
               ],
             ),
@@ -272,7 +282,7 @@ class blocCriteres extends StatelessWidget {
                             : Colors.red),
                 SizedBox(width: 5),
                 Text('Au moins une majuscule',
-                    style: TextStyle(color: Colors.black)),
+                    style: TextStyle(color:isDarkMode?Colors.white: Colors.black)),
               ],
             ),
             Row(
@@ -284,7 +294,7 @@ class blocCriteres extends StatelessWidget {
                             : Colors.red),
                 SizedBox(width: 5),
                 Text('Au moins une minuscule',
-                    style: TextStyle(color: Colors.black)),
+                    style: TextStyle(color:isDarkMode?Colors.white: Colors.black)),
               ],
             ),
             Row(
@@ -296,7 +306,7 @@ class blocCriteres extends StatelessWidget {
                             : Colors.red),
                 SizedBox(width: 5),
                 Text('Au moins un chiffre',
-                    style: TextStyle(color: Colors.black)),
+                    style: TextStyle(color:isDarkMode?Colors.white: Colors.black)),
               ],
             ),
             Row(
@@ -308,7 +318,7 @@ class blocCriteres extends StatelessWidget {
                         : Colors.red),
                 SizedBox(width: 5),
                 Text('Au moins un caractère spécial',
-                    style: TextStyle(color: Colors.black)),
+                    style: TextStyle(color:isDarkMode?Colors.white: Colors.black)),
               ],
             ),
           ],

@@ -8,7 +8,8 @@ import 'package:generateur_mdp/categoryPassW/reseauxSociaux/addReseau.dart';
 import 'package:generateur_mdp/categoryPassW/streami/addStream.dart';
 import 'package:generateur_mdp/main.dart'; 
 import 'package:generateur_mdp/model/inactive.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:generateur_mdp/theme_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
@@ -108,6 +109,8 @@ class _HomeGeneratorState extends State<HomeGenerator> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return GestureDetector(
       onTap: () {
         // Réinitialisez le timer d'inactivité à chaque interaction
@@ -125,7 +128,7 @@ class _HomeGeneratorState extends State<HomeGenerator> with RouteAware {
         });
       },
       child: Scaffold(
-        backgroundColor: colorScheme.primary,
+        backgroundColor:isDarkMode ? Colors.black: colorScheme.primary,
         appBar: AppBar(
           title: Text('Catégories de mots de passe'),
           leading: IconButton(

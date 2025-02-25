@@ -11,6 +11,8 @@ import 'package:generateur_mdp/Home/HomePage.dart' as cs;
 import 'package:generateur_mdp/Home/HomePage.dart';
 import 'package:generateur_mdp/auth/forgotPassword.dart';
 import 'package:generateur_mdp/config/appColors.dart';
+import 'package:generateur_mdp/theme_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -75,6 +77,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) {
@@ -85,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: cs.colorScheme.primary,
+        backgroundColor:isDarkMode?Colors.black: cs.colorScheme.primary,
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(30.0),
@@ -108,9 +112,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextField(
                   controller: passwordController,
                   obscureText: !_isPasswordVisible,
+                  style: TextStyle(
+    color: isDarkMode ? Colors.black : Colors.black, // Couleur du texte
+  ),
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.lock,
-                        color: Theme.of(context).colorScheme.primary),
+                        color: isDarkMode? Colors.black :Theme.of(context).colorScheme.primary),
                     suffixIcon: GestureDetector(
                       onTap: () {
                         setState(() {
@@ -121,12 +128,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         _isPasswordVisible
                             ? Icons.visibility
                             : Icons.visibility_off,
-                        color: Colors.grey,
+                        color:isDarkMode? Colors.black : Colors.grey,
                       ),
                     ),
                     hintText: 'Mot de passe',
+               hintStyle: TextStyle(
+      color: isDarkMode ? Colors.grey[400] : Colors.grey, // Couleur du texte d'indice
+    ),
                     filled: true,
-                    fillColor: Colors.green[50],
+                    fillColor: isDarkMode ? Colors.white : Colors.green[50],
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
@@ -140,7 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         MaterialPageRoute(builder: (_) => ForgotPasswordPage()));
                   },
                   child: Text("Mot de passe oublié ?",
-                      style: TextStyle(color: AppColors.Ter)),
+                      style: TextStyle(color:isDarkMode ? Colors.white : AppColors.Ter)),
                 ),
                 passwordHint != null
                     ? Padding(
@@ -160,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   });
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.Ter,
+                                  backgroundColor:isDarkMode ? Colors.white : AppColors.Ter,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -183,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ElevatedButton(
                       onPressed: checkLogin,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.Ter,
+                        backgroundColor:isDarkMode ? Colors.white : AppColors.Ter,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),

@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:app_settings/app_settings.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
@@ -13,12 +12,10 @@ import 'package:generateur_mdp/Home/homeBase.dart';
 import 'package:generateur_mdp/Home/liste_mdp.dart';
 import 'package:generateur_mdp/config/appColors.dart';
 import 'package:in_app_update/in_app_update.dart';
-import 'package:showcaseview/showcaseview.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:generateur_mdp/theme_provider.dart';
 
-
-final GlobalKey<ShowCaseWidgetState> _showCaseKey =
-    GlobalKey<ShowCaseWidgetState>();
 
 void main() {
   runApp(MyApp());
@@ -58,10 +55,7 @@ final List<Widget> _pages = [
 final colorScheme = ColorScheme.fromSeed(seedColor: Color(0xFF007BFF));
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
-  final GlobalKey _homeTabKey = GlobalKey();
-  final GlobalKey _rapideTabKey = GlobalKey();
-  final GlobalKey _listeTabKey = GlobalKey();
-  final GlobalKey _aboutTabKey = GlobalKey();
+ 
 
   // Variables pour gérer le timer d'inactivité
   Timer? _inactivityTimer;
@@ -88,6 +82,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _checkInternetConnection();
   }
 
+  // ignore: unused_field
   AppUpdateInfo? _updateInfo;
   bool _isConnected = true;
 
@@ -196,28 +191,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _checkFirstTime() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    bool isFirstTime = prefs.getBool('showShowcase') ?? true;
 
-    if (isFirstTime) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        print("Vérification des clés Showcase...");
-        print("homeTabKey monté : ${_homeTabKey.currentContext != null}");
-        print("rapideTabKey monté : ${_rapideTabKey.currentContext != null}");
-        print("listeTabKey monté : ${_listeTabKey.currentContext != null}");
-        print("aboutTabKey monté : ${_aboutTabKey.currentContext != null}");
-
-        ShowCaseWidget.of(context).startShowCase([
-          if (_homeTabKey.currentContext != null) _homeTabKey,
-          if (_rapideTabKey.currentContext != null) _rapideTabKey,
-          if (_listeTabKey.currentContext != null) _listeTabKey,
-          if (_aboutTabKey.currentContext != null) _aboutTabKey,
-        ]);
-      });
-      await prefs.setBool('showShowcase', false);
-    }
-  }
 
   bool isConnected = true;
 
@@ -252,6 +226,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+
+     final themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDarkMode = themeProvider.themeMode == ThemeMode.dark;
     return GestureDetector(
       onTap: _resetInactivityTimer, // Réinitialiser à chaque clic
       onPanUpdate: (_) =>
@@ -260,7 +237,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         backgroundColor: Colors.white,
         bottomNavigationBar: ConvexAppBar(
           height: 50,
-          backgroundColor: colorScheme.primary,
+          backgroundColor:isDarkMode? Colors.black: colorScheme.primary,
           activeColor: AppColors.Ter,
           color: colorScheme.onPrimary,
           items: [
@@ -268,7 +245,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               title: 'Home',
               icon: Icon(
                 Icons.home,
-                color: AppColors.White,
+                color:  AppColors.White ,
               ),
             ),
             TabItem(
