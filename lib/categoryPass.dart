@@ -8,7 +8,7 @@ import 'package:generateur_mdp/categoryPassW/reseauxSociaux/addReseau.dart';
 import 'package:generateur_mdp/categoryPassW/streami/addStream.dart';
 import 'package:generateur_mdp/main.dart'; 
 import 'package:generateur_mdp/model/inactive.dart';
-import 'package:generateur_mdp/theme_provider.dart';
+import 'package:generateur_mdp/config/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

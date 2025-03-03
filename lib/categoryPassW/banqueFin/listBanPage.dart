@@ -29,6 +29,7 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
   void dispose() {
     routeObserver.unsubscribe(this);
     InactivityHandler().stopTimer();
+    _inactivityTimer?.cancel(); 
     super.dispose();
   }
 
@@ -76,36 +77,70 @@ class _ListBanPageState extends State<ListBanPage> with RouteAware {
     print("timer stop");
     _loadBanAccounts();
     _loadInterstitialAd();
+      Future.delayed(Duration(seconds: 8), () {
+      if (_isInterstitialAdReady) {
+        _showInterstitialAd(); // Afficher l'annonce interstitielle si prête
+      } else {
+        print("L'annonce n'est toujours pas prête après 8 seconde");
+      }
+    });
   }
 
-  void _loadInterstitialAd() {
-    InterstitialAd.load(
-     // adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-        adUnitId: 'ca-app-pub-2953223334752152/1287081458', // pour le reel
-      request: AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (InterstitialAd ad) {
-          _interstitialAd = ad;
-          _isInterstitialAdReady = true;
-          _showInterstitialAd(); // Afficher la pub dès qu'elle est prête
-        },
-        onAdFailedToLoad: (LoadAdError error) {
-          print(
-              'Échec du chargement d\'une annonce interstitielle: ${error.message}');
-          _isInterstitialAdReady = false;
-        },
-      ),
-    );
-  }
+ bool _isLoadingAd = false; // Empêche les requêtes multiples
+int _retryAttempt = 0; // Compteur pour le délai progressif en cas d’échec
 
-  // Fonction pour afficher l'interstitiel/ Mode reel
-  void _showInterstitialAd() {
-    if (_isInterstitialAdReady) {
-      _interstitialAd?.show();
-    } else {
-      print('L\'annonce interstitielle n\'est pas encore prête');
-    }
+void _loadInterstitialAd() {
+  if (_isLoadingAd || _isInterstitialAdReady) return; // Vérification pour éviter les doublons
+
+  _isLoadingAd = true;
+
+  InterstitialAd.load(
+      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+  //  adUnitId: 'ca-app-pub-2953223334752152/8617734926', // ID réel
+    request: AdRequest(),
+    adLoadCallback: InterstitialAdLoadCallback(
+      onAdLoaded: (InterstitialAd ad) {
+        _interstitialAd = ad;
+        _isInterstitialAdReady = true;
+        _isLoadingAd = false;
+        _retryAttempt = 0; // Réinitialisation du compteur de tentatives
+
+        // Gestion des événements de l'interstitiel
+        ad.fullScreenContentCallback = FullScreenContentCallback(
+          onAdDismissedFullScreenContent: (InterstitialAd ad) {
+            ad.dispose();
+            _isInterstitialAdReady = false;
+           // 🟢 Ajout d'un délai avant de recharger pour éviter le spam
+            Future.delayed(Duration(seconds: 10), _loadInterstitialAd);
+          },
+          onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
+            ad.dispose();
+            _isInterstitialAdReady = false;
+          },
+        );
+      },
+      onAdFailedToLoad: (LoadAdError error) {
+        print('Échec du chargement: ${error.message}');
+        _isInterstitialAdReady = false;
+        _isLoadingAd = false;
+
+        // Réessaye après un délai croissant (15s, 30s, 60s, max 2 min)
+        _retryAttempt++;
+        int delay = (5 * _retryAttempt).clamp(5, 60); // Entre 15 et 120 secondes
+        Future.delayed(Duration(seconds: delay), _loadInterstitialAd);
+      },
+    ),
+  );
+}
+
+// Fonction pour afficher l'interstitiel
+void _showInterstitialAd() {
+  if (_isInterstitialAdReady) {
+    _interstitialAd?.show();
+  } else {
+    print('L\'annonce interstitielle n\'est pas prête');
   }
+}
 
   Future<void> _loadBanAccounts() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();

@@ -27,6 +27,7 @@ class _ListEcomPageState extends State<ListEcomPage> with RouteAware {
   void dispose() {
     routeObserver.unsubscribe(this);
     InactivityHandler().stopTimer();
+     _inactivityTimer?.cancel(); 
     super.dispose();
   }
 

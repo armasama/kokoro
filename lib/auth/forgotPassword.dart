@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/config/appColors.dart';
-import 'package:generateur_mdp/theme_provider.dart';
+import 'package:generateur_mdp/config/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:generateur_mdp/auth/login.dart'; // Assurez-vous d'importer la bonne page de login

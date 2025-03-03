@@ -1,12 +1,11 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/main.dart';
 import 'package:generateur_mdp/model/inactive.dart';
-import 'package:generateur_mdp/theme_provider.dart';
+import 'package:generateur_mdp/config/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,11 +20,11 @@ class _SavoirState extends State<Savoir> with RouteAware {
     // TODO: implement initState
 
     InactivityHandler().stopTimer();
-   // _resetInactivityTimer();
+    // _resetInactivityTimer();
     super.initState();
   }
 
-   @override
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     routeObserver.subscribe(this, ModalRoute.of(context)!);
@@ -34,8 +33,8 @@ class _SavoirState extends State<Savoir> with RouteAware {
 
   @override
   void dispose() {
-     routeObserver.unsubscribe(this);
-     InactivityHandler().stopTimer();
+    routeObserver.unsubscribe(this);
+    InactivityHandler().stopTimer();
     _resetInactivityTimer();
     super.dispose();
   }
@@ -151,15 +150,16 @@ class _SavoirState extends State<Savoir> with RouteAware {
           _resetInactivityTimer();
           print("timer annuler quiz scrol");
         });
-        
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text('Le Saviez-vous ?'),
-        //  backgroundColor: colorScheme.primary,
+          //  backgroundColor: colorScheme.primary,
         ),
         body: Container(
-          color:isDarkMode?Colors.black: Colors.lightBlue[50], // Couleur de fond
+          color: isDarkMode
+              ? Colors.black
+              : Colors.lightBlue[50], // Couleur de fond
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -178,11 +178,11 @@ class _SavoirState extends State<Savoir> with RouteAware {
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () {
-                         InactivityHandler().userInteraction(context);
-                                setState(() {
-                                  _resetInactivityTimer();
-                                  print("timer annuler quiz quest");
-                                });
+                        InactivityHandler().userInteraction(context);
+                        setState(() {
+                          _resetInactivityTimer();
+                          print("timer annuler quiz quest");
+                        });
                       },
                       child: Card(
                         margin: EdgeInsets.all(8.0),
@@ -196,7 +196,8 @@ class _SavoirState extends State<Savoir> with RouteAware {
                           padding: const EdgeInsets.all(16.0),
                           child: Text(
                             facts[index],
-                            style: TextStyle(fontSize: 18, color: Colors.black87),
+                            style:
+                                TextStyle(fontSize: 18, color: Colors.black87),
                           ),
                         ),
                       ),

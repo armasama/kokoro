@@ -11,7 +11,7 @@ import 'package:generateur_mdp/Home/HomePage.dart' as cs;
 import 'package:generateur_mdp/Home/HomePage.dart';
 import 'package:generateur_mdp/auth/forgotPassword.dart';
 import 'package:generateur_mdp/config/appColors.dart';
-import 'package:generateur_mdp/theme_provider.dart';
+import 'package:generateur_mdp/config/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

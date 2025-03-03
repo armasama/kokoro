@@ -7,13 +7,15 @@ import 'package:generateur_mdp/Home/tips.dart';
 import 'package:generateur_mdp/calculator.dart';
 import 'package:generateur_mdp/categoryPass.dart';
 import 'package:generateur_mdp/config/appColors.dart';
+import 'package:generateur_mdp/services/notif.dart';
 import 'package:generateur_mdp/quizPage.dart';
 import 'package:generateur_mdp/savoir.dart';
-import 'package:generateur_mdp/theme_provider.dart';
+import 'package:generateur_mdp/config/theme_provider.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:marquee/marquee.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
 
 class HomePage1 extends StatefulWidget {
   late final ThemeMode themeMode;
@@ -42,7 +44,13 @@ class _HomePage1State extends State<HomePage1> {
 
     _loadBannerAd();
     _loadVisitCount(); // Charger le compteur de visites
-    _loadRewardedAd();
+    // _loadRewardedAd();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadRewardedAd(); // 🟢 Charge une annonce dès que l’application est prête.
   }
 
   String? nom, prenom;
@@ -77,34 +85,105 @@ class _HomePage1State extends State<HomePage1> {
     }
   }
 
-//pub intertitiel
+// bool _isLoadingAd = false; // Empêche les requêtes multiples
+// // Pub interstitiel
+// void _loadInterstitialAd() {
+//   if (_isLoadingAd) return; // Empêche de charger plusieurs fois
+
+//   _isLoadingAd = true; // On indique qu'une annonce est en cours de chargement
+
+//   InterstitialAd.load(
+//    //  adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+//     adUnitId: 'ca-app-pub-2953223334752152/1287081458', // réel
+//     request: AdRequest(),
+//     adLoadCallback: InterstitialAdLoadCallback(
+//       onAdLoaded: (InterstitialAd ad) {
+
+//         _interstitialAd = ad;
+//         _isInterstitialAdReady = true;
+//         _isLoadingAd = false; // L'annonce est prête, donc plus besoin de charger
+
+//         // Gestion des événements
+//         ad.fullScreenContentCallback = FullScreenContentCallback(
+//           onAdDismissedFullScreenContent: (InterstitialAd ad) {
+//             ad.dispose(); // Libérer la mémoire
+//             _isInterstitialAdReady = false;
+//             _loadInterstitialAd(); // Charger une nouvelle annonce
+//           },
+//           onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
+//             ad.dispose();
+//             _isInterstitialAdReady = false;
+//           },
+//         );
+//       },
+//       onAdFailedToLoad: (LoadAdError error) {
+//         print('Échec du chargement: ${error.message}');
+//         _isInterstitialAdReady = false;
+//         _isLoadingAd = false; // Réinitialisation
+
+//         // Réessaye après un délai croissant pour éviter le spam
+//         Future.delayed(Duration(seconds: 15), () {
+//           _loadInterstitialAd();
+//         });
+//       },
+//     ),
+//   );
+// }
+
+// // Fonction pour afficher l'interstitiel
+// void _showInterstitialAd() {
+//   if (_isInterstitialAdReady) {
+//     _interstitialAd?.show();
+//   } else {
+//     print('L\'annonce interstitielle n\'est pas prête');
+//   }
+// }
+
+  bool _isLoadingAd = false; // Empêche les requêtes multiples
+  int _retryAttempt = 0; // Compteur pour le délai progressif en cas d’échec
+
   void _loadInterstitialAd() {
+    if (_isLoadingAd || _isInterstitialAdReady)
+      return; // Vérification pour éviter les doublons
+
+    _isLoadingAd = true;
+
     InterstitialAd.load(
-    //  adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-       adUnitId: 'ca-app-pub-2953223334752152/1287081458', // reel
+      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+      // adUnitId: 'ca-app-pub-2953223334752152/1287081458', // ID réel
       request: AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
           _interstitialAd = ad;
           _isInterstitialAdReady = true;
+          _isLoadingAd = false;
+          _retryAttempt = 0; // Réinitialisation du compteur de tentatives
 
-          // Écoutez l'événement de fermeture de l'annonce
+          // Gestion des événements de l'interstitiel
           ad.fullScreenContentCallback = FullScreenContentCallback(
             onAdDismissedFullScreenContent: (InterstitialAd ad) {
-              ad.dispose(); // Libérez les ressources de l'annonce
-              _loadInterstitialAd(); // Chargez une nouvelle annonce
+              ad.dispose();
+              _isInterstitialAdReady = false;
+              // 🟢 Ajout d'un délai avant de recharger pour éviter le spam
+              Future.delayed(Duration(seconds: 10), _loadInterstitialAd);
+            },
+            onAdFailedToShowFullScreenContent:
+                (InterstitialAd ad, AdError error) {
+              ad.dispose();
+              _isInterstitialAdReady = false;
             },
           );
         },
         onAdFailedToLoad: (LoadAdError error) {
-          print(
-              'Échec du chargement d\'une annonce interstitielle: ${error.message}');
+          print('Échec du chargement: ${error.message}');
           _isInterstitialAdReady = false;
+          _isLoadingAd = false;
 
-          // Essayez de recharger l'annonce après un délai
-          Future.delayed(Duration(seconds: 5), () {
-            _loadInterstitialAd();
-          });
+          // Réessaye après un délai croissant (5s, 10s, 60s, max 1 min)
+          _retryAttempt++;
+          int delay =
+              (5 * _retryAttempt).clamp(5, 60); // Entre 5 et 60 secondes
+          Future.delayed(Duration(seconds: delay), _loadInterstitialAd);
         },
       ),
     );
@@ -115,74 +194,151 @@ class _HomePage1State extends State<HomePage1> {
     if (_isInterstitialAdReady) {
       _interstitialAd?.show();
     } else {
-      print('L\'annonce interstitielle n\'est pas encore prête');
-      // Vous pouvez également essayer de recharger l'annonce ici si nécessaire
-      _loadInterstitialAd();
+      print('L\'annonce interstitielle n\'est pas prête');
     }
   }
 
 //pub barniere
-  final adUnitId = 'ca-app-pub-2953223334752152/2278230890';
+  // final adUnitId = 'ca-app-pub-2953223334752152/2278230890';//reel
+  final adUnitId = 'ca-app-pub-3940256099942544/2435281174'; //test
   // final adUnitId = Platform.isAndroid
   //     ? 'ca-app-pub-2953223334752152/2278230890'
-  //     : 'ca-app-pub-3940256099942544/2435281174';    
+  //     : 'ca-app-pub-3940256099942544/2435281174';
 
   void _loadBannerAd() async {
-    final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-        MediaQuery.sizeOf(context).width.truncate());
+    print("barniere chargee");
+//     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+//         MediaQuery.sizeOf(context).width.truncate());
+// print("barniere chargee2");
+//     // Assurez-vous que 'size' n'est pas null
+//     if (size != null) {
+//       _bannerAd = BannerAd(
+//         adUnitId: adUnitId, // Assurez-vous que adUnitId est défini
+//         size: size,
+//         request: AdRequest(),
+//         listener: BannerAdListener(
+//           onAdLoaded: (_) {
+//             setState(() {
+//               _isAdLoaded = true;
+//               print("barniere chargee3");
+//               print("${_isAdLoaded}  le barner");
+//             });
+//           },
+//           onAdFailedToLoad: (ad, error) {
+//             ad.dispose();
+//             print('Erreur de chargement de la bannière : $error');
+//              // Recharger après 30 secondes en cas d'échec
+//           Future.delayed(Duration(seconds: 30), _loadBannerAd);
+//           },
+//         ),
+//       );
 
-    // Assurez-vous que 'size' n'est pas null
-    if (size != null) {
+//       _bannerAd.load();
+//     } else {
+//       print('Erreur : la taille de l\'annonce est nulle.');
+//     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final size = AdSize.banner; // Taille par défaut
       _bannerAd = BannerAd(
-        adUnitId: adUnitId, // Assurez-vous que adUnitId est défini
+        adUnitId: adUnitId,
         size: size,
         request: AdRequest(),
         listener: BannerAdListener(
           onAdLoaded: (_) {
             setState(() {
               _isAdLoaded = true;
+              print("barnierre affichee");
             });
           },
           onAdFailedToLoad: (ad, error) {
             ad.dispose();
             print('Erreur de chargement de la bannière : $error');
+            Future.delayed(Duration(seconds: 30), _loadBannerAd);
           },
         ),
       );
 
       _bannerAd.load();
-    } else {
-      print('Erreur : la taille de l\'annonce est nulle.');
-    }
+    });
   }
+
+  // void _loadRewardedAd() {
+  //   RewardedAd.load(
+  //      adUnitId:"ca-app-pub-2953223334752152/5831392701", //id reel
+  //    // adUnitId: "ca-app-pub-3940256099942544/5224354917", // Remplace par ton ID
+  //     request: AdRequest(),
+  //     rewardedAdLoadCallback: RewardedAdLoadCallback(
+  //       onAdLoaded: (RewardedAd ad) {
+  //         setState(() {
+  //           _rewardedAd = ad;
+  //         });
+  //       },
+  //       onAdFailedToLoad: (LoadAdError error) {
+  //         print('Échec de chargement de la vidéo : $error');
+
+  //       },
+  //     ),
+  //   );
+  // }
+
+  // void _showRewardedAd() {
+  //   if (_rewardedAd != null) {
+  //     _rewardedAd!.show(
+  //       onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
+  //         _showThanksDialog();
+  //         _loadRewardedAd(); // Recharge une nouvelle annonce après affichage
+  //       },
+  //     );
+  //   } else {
+  //     print("La vidéo n'est pas encore prête");
+  //   }
+  // }
+
+  bool _isRewardedAdReady = false;
 
   void _loadRewardedAd() {
     RewardedAd.load(
-       adUnitId:"ca-app-pub-2953223334752152/5831392701", //id reel
-     // adUnitId: "ca-app-pub-3940256099942544/5224354917", // Remplace par ton ID
+      adUnitId: "ca-app-pub-3940256099942544/5224354917", // id test
+      //  adUnitId: "ca-app-pub-2953223334752152/5831392701", // ID réel
       request: AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (RewardedAd ad) {
           setState(() {
             _rewardedAd = ad;
+            _isRewardedAdReady = true; // ✅ Indique que l'annonce est prête
           });
+          print("✅ Annonce récompensée chargée avec succès !");
         },
         onAdFailedToLoad: (LoadAdError error) {
-          print('Échec de chargement de la vidéo : $error');
+          print('❌ Échec de chargement de la vidéo : ${error.message}');
+          _isRewardedAdReady = false;
+
+          // 🟢 Réessaie après un délai croissant (10s, max 1 min)
+          int retryDelay = (10 * _retryAttempt).clamp(10, 60);
+          _retryAttempt++;
+          Future.delayed(Duration(seconds: retryDelay), _loadRewardedAd);
         },
       ),
     );
   }
 
   void _showRewardedAd() {
-    if (_rewardedAd != null) {
+    if (_isRewardedAdReady && _rewardedAd != null) {
       _rewardedAd!.show(
         onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
+          print("🎉 Récompense obtenue: ${reward.amount} ${reward.type}");
           _showThanksDialog();
         },
       );
+
+      // 🟢 Recharge une nouvelle annonce après l'affichage
+      _rewardedAd = null;
+      _isRewardedAdReady = false;
+      _loadRewardedAd();
     } else {
-      print("La vidéo n'est pas encore prête");
+      print("⚠️ L'annonce récompensée n'est pas encore prête.");
+      _loadRewardedAd(); // 🟢 Recharge immédiatement si elle n'était pas disponible
     }
   }
 
@@ -190,8 +346,14 @@ class _HomePage1State extends State<HomePage1> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text("Merci pour votre soutien !"),
-        content: Text("Votre visionnage nous aide à continuer."),
+        title: Text(
+          "Merci pour votre soutien!",
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          "Votre visionnage nous aide à continuer.",
+          textAlign: TextAlign.center,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -200,7 +362,7 @@ class _HomePage1State extends State<HomePage1> {
         ],
       ),
     );
-    _loadRewardedAd(); // Recharge une nouvelle annonce après affichage
+    // _loadRewardedAd(); // Recharge une nouvelle annonce après affichage
   }
 
   @override
@@ -268,12 +430,14 @@ class _HomePage1State extends State<HomePage1> {
                   Icons.brightness_3, // Lune
                   color: isDarkMode
                       ? Colors.yellow
-                      : Colors.black, // Jaune en mode sombre, noir en mode clair
+                      : Colors
+                          .black, // Jaune en mode sombre, noir en mode clair
                 ),
                 Switch(
                   value: isDarkMode,
                   onChanged: (bool value) {
-                    themeProvider.toggleTheme(); // Vous pouvez appeler la fonction qui change le thème ici
+                    themeProvider
+                        .toggleTheme(); // Vous pouvez appeler la fonction qui change le thème ici
                   },
                 ),
               ],
@@ -308,12 +472,35 @@ class _HomePage1State extends State<HomePage1> {
                 child: AdWidget(ad: _bannerAd),
               ),
             SizedBox(height: 20),
+//             TextButton(
+//                 onPressed: () {
+//                   //  NotificationService.showReminderNotification();
+//                   print("fait");
+//                   Workmanager().registerPeriodicTask(
+//                     "daily_reminder",
+//                     "showDailyReminder",
+//                     frequency: Duration(minutes: 15),
+//                   );
+//                   print("fini");
+// //   Workmanager().registerOneOffTask(
+// //     "oneoff-task-identifier",
+// //     "simpleTask",
+// //     initialDelay: Duration(seconds: 10)
+// // );
+//                 },
+//                 child: Text(
+//                   "tttt",
+//                   style: TextStyle(color: Colors.black),
+//                 )),
+
             Container(
               height: 20,
               child: Marquee(
                 text:
                     'Statistiques sur la cybersécurité: 80% des utilisateurs ont des mots de passe faibles. 40% ne changent jamais leur mot de passe.',
-                style: TextStyle(fontSize: 16, color: isDarkMode ? Colors.white : Colors.black),
+                style: TextStyle(
+                    fontSize: 16,
+                    color: isDarkMode ? Colors.white : Colors.black),
                 scrollAxis: Axis.horizontal,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 blankSpace: 20.0,

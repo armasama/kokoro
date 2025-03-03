@@ -12,7 +12,8 @@ class SplashScreen extends StatefulWidget {
   _SplashScreenState createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -31,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     _checkUserStatus();
   }
 
- Future<void> _checkUserStatus() async {
+  Future<void> _checkUserStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     bool isFirstTime = prefs.getBool('isFirstTime') ?? true;
     bool isRegistered = prefs.getBool('isRegistered') ?? false;
@@ -42,10 +43,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       // Si c'est la première fois, montre l'intro puis l'inscription
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => IntroView ()),
+        MaterialPageRoute(builder: (context) => IntroView()),
       );
-    }
-    else if (!isRegistered) {
+    } else if (!isRegistered) {
       // Si l'utilisateur s'est mal connecte  on redirige vers le Login
       Navigator.pushReplacement(
         context,
@@ -60,7 +60,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     }
   }
 
-
   @override
   void dispose() {
     _controller.dispose();
@@ -74,36 +73,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     return Scaffold(
       body: Container(
         color: Colors.white,
-        
-        // decoration: BoxDecoration(
-        //   gradient: LinearGradient(
-        //     colors: [colorScheme.primary, colorScheme.secondary],
-        //     begin: Alignment.topLeft,
-        //     end: Alignment.bottomRight,
-        //   ),
-        // ),
-        child:  Center(
+        child: Center(
           child: Spring.scale(
             start: 0.2,
             end: 0.8,
             animDuration: const Duration(seconds: 10),
             delay: const Duration(milliseconds: 2),
             child: Image.asset(
-              "assets/k.png",  height: 300,
+              "assets/k.png",
+              height: 300,
             ),
-            // animStatus: (AnimStatus status) {
-            //   if (status == AnimStatus.completed) {
-            //     /* Navigator.push(
-            //         context,
-            //         MaterialPageRoute(
-            //             builder: (context) => const OnBoardingPage())); */
-            //       Navigator.pushNamedAndRemoveUntil(
-            //         context, dividerR, (route) => false);      
-            //   }
-            // },
           ),
-        )
-        ,
+        ),
       ),
     );
   }

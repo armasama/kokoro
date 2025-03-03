@@ -7,7 +7,7 @@ import 'package:generateur_mdp/auth/login.dart';
 import 'package:generateur_mdp/categoryPass.dart';
 import 'package:generateur_mdp/main.dart';
 import 'package:generateur_mdp/model/inactive.dart';
-import 'package:generateur_mdp/theme_provider.dart';
+import 'package:generateur_mdp/config/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -184,6 +184,17 @@ class _AboutAppState extends State<AboutApp> with RouteAware {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+SizedBox(height: 15),
+                 Center(
+                   child: Text(
+                    'VERSION : 1.1.0',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                                   ),
+                 ),
               ],
             ),
           ),

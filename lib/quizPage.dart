@@ -79,32 +79,62 @@ class _QuizPageState extends State<QuizPage> with RouteAware {
     _loadBannerAd();
   }
 
+// final adUnitId = 'ca-app-pub-2953223334752152/1568308517';//reel
+   final adUnitId = 'ca-app-pub-3940256099942544/2435281174';//test
   void _loadBannerAd() async {
-    final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-        MediaQuery.sizeOf(context).width.truncate());
+    // final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+    //     MediaQuery.sizeOf(context).width.truncate());
 
-    if (size != null) {
-      _bannerAd = BannerAd(
-        adUnitId: 'ca-app-pub-2953223334752152/2278230890',
-        size: size,
-        request: AdRequest(),
-        listener: BannerAdListener(
-          onAdLoaded: (_) {
-            setState(() {
-              _isAdLoaded = true;
-            });
-          },
-          onAdFailedToLoad: (ad, error) {
-            ad.dispose();
-            print('Erreur de chargement de la bannière : $error');
-          },
-        ),
-      );
+    // if (size != null) {
+    //   _bannerAd = BannerAd(
+    //    // adUnitId: 'ca-app-pub-2953223334752152/1568308517',//reel
+    //     adUnitId:'ca-app-pub-3940256099942544/2435281174',//test
+    //     size: size,
+    //     request: AdRequest(),
+    //     listener: BannerAdListener(
+    //       onAdLoaded: (_) {
+    //         setState(() {
+    //           _isAdLoaded = true;
+    //         });
+    //       },
+    //       onAdFailedToLoad: (ad, error) {
+    //         ad.dispose();
+    //         print('Erreur de chargement de la bannière : $error');
+    //          // Recharger après 30 secondes en cas d'échec
+    //       Future.delayed(Duration(seconds: 30), _loadBannerAd);
+    //       },
+    //     ),
+    //   );
 
-      _bannerAd.load();
-    } else {
-      print('Erreur : la taille de l\'annonce est nulle.');
-    }
+    //   _bannerAd.load();
+    // } else {
+    //   print('Erreur : la taille de l\'annonce est nulle.');
+    // }
+
+     
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+  final size = AdSize.banner; // Taille par défaut
+  _bannerAd = BannerAd(
+    adUnitId: adUnitId,
+    size: size,
+    request: AdRequest(),
+    listener: BannerAdListener(
+      onAdLoaded: (_) {
+        setState(() {
+          _isAdLoaded = true;
+          print("barnierre affichee");
+        });
+      },
+      onAdFailedToLoad: (ad, error) {
+        ad.dispose();
+        print('Erreur de chargement de la bannière : $error');
+        Future.delayed(Duration(seconds: 30), _loadBannerAd);
+      },
+    ),
+  );
+
+  _bannerAd.load();
+});
   }
 
   void startQuiz(int difficulty) {
