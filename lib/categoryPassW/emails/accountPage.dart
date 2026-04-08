@@ -76,11 +76,11 @@ class _EmailAccountsPageState extends State<EmailAccountsPage> with RouteAware {
     _loadEmailAccounts();
     _loadInterstitialAd();
     // Utiliser un délai pour s'assurer que l'annonce a le temps de se charger
-    Future.delayed(Duration(seconds: 8), () {
+    Future.delayed(Duration(seconds: 5), () {
       if (_isInterstitialAdReady) {
         _showInterstitialAd(); // Afficher l'annonce interstitielle si prête
       } else {
-        print("L'annonce n'est toujours pas prête après 8 seconde");
+        print("L'annonce n'est toujours pas prête après 5 seconde");
       }
     });
   }
@@ -94,8 +94,8 @@ void _loadInterstitialAd() {
   _isLoadingAd = true;
 
   InterstitialAd.load(
-      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-   // adUnitId: 'ca-app-pub-2953223334752152/7172791315', // ID réel
+    //  adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+    adUnitId: 'ca-app-pub-2953223334752152/7172791315', // ID réel
     request: AdRequest(),
     adLoadCallback: InterstitialAdLoadCallback(
       onAdLoaded: (InterstitialAd ad) {

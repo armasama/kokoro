@@ -85,60 +85,6 @@ class _HomePage1State extends State<HomePage1> {
     }
   }
 
-// bool _isLoadingAd = false; // Empêche les requêtes multiples
-// // Pub interstitiel
-// void _loadInterstitialAd() {
-//   if (_isLoadingAd) return; // Empêche de charger plusieurs fois
-
-//   _isLoadingAd = true; // On indique qu'une annonce est en cours de chargement
-
-//   InterstitialAd.load(
-//    //  adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-//     adUnitId: 'ca-app-pub-2953223334752152/1287081458', // réel
-//     request: AdRequest(),
-//     adLoadCallback: InterstitialAdLoadCallback(
-//       onAdLoaded: (InterstitialAd ad) {
-
-//         _interstitialAd = ad;
-//         _isInterstitialAdReady = true;
-//         _isLoadingAd = false; // L'annonce est prête, donc plus besoin de charger
-
-//         // Gestion des événements
-//         ad.fullScreenContentCallback = FullScreenContentCallback(
-//           onAdDismissedFullScreenContent: (InterstitialAd ad) {
-//             ad.dispose(); // Libérer la mémoire
-//             _isInterstitialAdReady = false;
-//             _loadInterstitialAd(); // Charger une nouvelle annonce
-//           },
-//           onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
-//             ad.dispose();
-//             _isInterstitialAdReady = false;
-//           },
-//         );
-//       },
-//       onAdFailedToLoad: (LoadAdError error) {
-//         print('Échec du chargement: ${error.message}');
-//         _isInterstitialAdReady = false;
-//         _isLoadingAd = false; // Réinitialisation
-
-//         // Réessaye après un délai croissant pour éviter le spam
-//         Future.delayed(Duration(seconds: 15), () {
-//           _loadInterstitialAd();
-//         });
-//       },
-//     ),
-//   );
-// }
-
-// // Fonction pour afficher l'interstitiel
-// void _showInterstitialAd() {
-//   if (_isInterstitialAdReady) {
-//     _interstitialAd?.show();
-//   } else {
-//     print('L\'annonce interstitielle n\'est pas prête');
-//   }
-// }
-
   bool _isLoadingAd = false; // Empêche les requêtes multiples
   int _retryAttempt = 0; // Compteur pour le délai progressif en cas d’échec
 
@@ -149,8 +95,8 @@ class _HomePage1State extends State<HomePage1> {
     _isLoadingAd = true;
 
     InterstitialAd.load(
-      adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
-      // adUnitId: 'ca-app-pub-2953223334752152/1287081458', // ID réel
+     // adUnitId: 'ca-app-pub-3940256099942544/1033173712', // pour le test
+       adUnitId: 'ca-app-pub-2953223334752152/1287081458', // ID réel
       request: AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
@@ -199,45 +145,14 @@ class _HomePage1State extends State<HomePage1> {
   }
 
 //pub barniere
-  // final adUnitId = 'ca-app-pub-2953223334752152/2278230890';//reel
-  final adUnitId = 'ca-app-pub-3940256099942544/2435281174'; //test
+   final adUnitId = 'ca-app-pub-2953223334752152/2278230890';//reel
+ // final adUnitId = 'ca-app-pub-3940256099942544/2435281174'; //test
   // final adUnitId = Platform.isAndroid
   //     ? 'ca-app-pub-2953223334752152/2278230890'
   //     : 'ca-app-pub-3940256099942544/2435281174';
 
   void _loadBannerAd() async {
     print("barniere chargee");
-//     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-//         MediaQuery.sizeOf(context).width.truncate());
-// print("barniere chargee2");
-//     // Assurez-vous que 'size' n'est pas null
-//     if (size != null) {
-//       _bannerAd = BannerAd(
-//         adUnitId: adUnitId, // Assurez-vous que adUnitId est défini
-//         size: size,
-//         request: AdRequest(),
-//         listener: BannerAdListener(
-//           onAdLoaded: (_) {
-//             setState(() {
-//               _isAdLoaded = true;
-//               print("barniere chargee3");
-//               print("${_isAdLoaded}  le barner");
-//             });
-//           },
-//           onAdFailedToLoad: (ad, error) {
-//             ad.dispose();
-//             print('Erreur de chargement de la bannière : $error');
-//              // Recharger après 30 secondes en cas d'échec
-//           Future.delayed(Duration(seconds: 30), _loadBannerAd);
-//           },
-//         ),
-//       );
-
-//       _bannerAd.load();
-//     } else {
-//       print('Erreur : la taille de l\'annonce est nulle.');
-//     }
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final size = AdSize.banner; // Taille par défaut
       _bannerAd = BannerAd(
@@ -263,44 +178,13 @@ class _HomePage1State extends State<HomePage1> {
     });
   }
 
-  // void _loadRewardedAd() {
-  //   RewardedAd.load(
-  //      adUnitId:"ca-app-pub-2953223334752152/5831392701", //id reel
-  //    // adUnitId: "ca-app-pub-3940256099942544/5224354917", // Remplace par ton ID
-  //     request: AdRequest(),
-  //     rewardedAdLoadCallback: RewardedAdLoadCallback(
-  //       onAdLoaded: (RewardedAd ad) {
-  //         setState(() {
-  //           _rewardedAd = ad;
-  //         });
-  //       },
-  //       onAdFailedToLoad: (LoadAdError error) {
-  //         print('Échec de chargement de la vidéo : $error');
-
-  //       },
-  //     ),
-  //   );
-  // }
-
-  // void _showRewardedAd() {
-  //   if (_rewardedAd != null) {
-  //     _rewardedAd!.show(
-  //       onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-  //         _showThanksDialog();
-  //         _loadRewardedAd(); // Recharge une nouvelle annonce après affichage
-  //       },
-  //     );
-  //   } else {
-  //     print("La vidéo n'est pas encore prête");
-  //   }
-  // }
 
   bool _isRewardedAdReady = false;
 
   void _loadRewardedAd() {
     RewardedAd.load(
-      adUnitId: "ca-app-pub-3940256099942544/5224354917", // id test
-      //  adUnitId: "ca-app-pub-2953223334752152/5831392701", // ID réel
+     // adUnitId: "ca-app-pub-3940256099942544/5224354917", // id test
+        adUnitId: "ca-app-pub-2953223334752152/5831392701", // ID réel
       request: AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (RewardedAd ad) {

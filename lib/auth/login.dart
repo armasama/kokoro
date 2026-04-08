@@ -33,13 +33,6 @@ class _LoginScreenState extends State<LoginScreen> {
    // _startInactivityTimer();
   }
 
-//   Timer? _inactivityTimer;
-
-// // Démarre le timer d'inactivité
-//   void _startInactivityTimer() {
-//     _inactivityTimer = Timer(Duration(minutes: 3), _redirectToLogin);
-//   }
-
   // Rediriger vers Login après 3 minutes d'inactivité
   void _redirectToLogin() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();

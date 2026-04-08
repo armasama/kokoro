@@ -142,6 +142,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               Navigator.of(context).pop();
              // AppSettings.openAppSettings();
               AppSettings.openAppSettings(type: AppSettingsType.wifi);
+              
     //  _openWiFiSettings();
             },
           ),
